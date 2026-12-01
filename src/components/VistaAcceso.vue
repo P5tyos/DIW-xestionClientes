@@ -1,11 +1,12 @@
 <!-- eslint-disable vue/max-attributes-per-line -->
 <template>
   <!-- páxina de acceso: un panel estreito centrado (só dous campos, non precisa máis ancho) -->
-  <TarxetaPanel class="mx-auto w-full max-w-md text-left">
+  <!-- variante="vidro": panel de vidro transparente; o formulario vai dentro nunha píldora crema (pilula) -->
+  <TarxetaPanel variante="vidro" class="mx-auto w-full max-w-md text-left">
     <TituloSeccion><LogIn class="size-5" aria-hidden="true" /> Acceso de usuario</TituloSeccion>
 
     <!-- de momento só o esqueleto: o envío non comproba nada (falta o backend de usuarios) -->
-    <form class="flex flex-col gap-4" @submit.prevent="entrar">
+    <form class="pilula flex flex-col gap-4 p-4 md:p-6" @submit.prevent="entrar">
       <!-- accédese co DNI/NIE (o mesmo co que se rexistra); centrado, coma todos os DNI.
            autocomplete: así o navegador e os xestores de contrasinais recoñecen o formulario de acceso -->
       <CampoFormulario id="dni" etiqueta="DNI/NIE" v-slot="{ clases }">

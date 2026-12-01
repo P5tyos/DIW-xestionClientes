@@ -1,11 +1,12 @@
 <!-- eslint-disable vue/max-attributes-per-line -->
 <template>
   <!-- páxina de rexistro: mesmo panel estreito centrado que a de acceso -->
-  <TarxetaPanel class="mx-auto w-full max-w-md text-left">
+  <!-- variante="vidro": panel de vidro transparente; o formulario vai dentro nunha píldora crema (pilula) -->
+  <TarxetaPanel variante="vidro" class="mx-auto w-full max-w-md text-left">
     <TituloSeccion><UserPlus class="size-5" aria-hidden="true" /> Rexistro de usuario</TituloSeccion>
 
     <!-- de momento só o esqueleto: non se garda nada (falta o backend de usuarios) -->
-    <form class="flex flex-col gap-4" @submit.prevent="rexistrar">
+    <form class="pilula flex flex-col gap-4 p-4 md:p-6" @submit.prevent="rexistrar">
       <!-- o usuario identifícase co seu DNI/NIE (petición do profesor); centrado, coma todos os DNI.
            autocomplete: "username" e "new-password" fan que os xestores de contrasinais ofrezan xerar e gardar un -->
       <CampoFormulario id="dni" etiqueta="DNI/NIE" :erro="documentoInvalido" v-slot="{ clases }">
