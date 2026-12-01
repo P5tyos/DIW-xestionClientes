@@ -1,11 +1,12 @@
 <template>
-  <!-- pé de páxina: as ligazóns en verde moi claro (acento-suave, 4.6:1 sobre o verde) e brancas ao pasar o rato -->
+  <!-- pé de páxina (vidro líquido): barra crema esmerillada coma o menú, cunha liña verde arriba.
+       Ligazóns en verde escuro (titulo, 7:1 sobre o crema), subliñadas; ao pasar o rato, en acento -->
   <!-- desde md o pé queda fixo abaixo (sticky bottom-0) e a páxina pasa por debaixo; no móbil vai despois do contido -->
-  <footer class="mt-12 bg-acento px-4 py-3 text-sm text-white md:sticky md:bottom-0 md:z-20">
+  <footer class="barra-vidro mt-12 border-t-2 border-acento-claro px-4 py-3 text-sm md:sticky md:bottom-0 md:z-20">
     <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
       <RouterLink
         to="/avisolegal"
-        class="text-acento-suave underline hover:text-white focus-visible:outline-acento-claro"
+        class="text-titulo underline hover:text-acento"
       >
         Aviso Legal
       </RouterLink>
@@ -14,7 +15,7 @@
         href="https://github.com/P5tyos"
         target="_blank"
         rel="noopener"
-        class="text-acento-suave underline hover:text-white focus-visible:outline-acento-claro"
+        class="text-titulo underline hover:text-acento"
         aria-label="Gergely Horvath en GitHub (ábrese nunha nova lapela)"
       >
         Gergely Horvath

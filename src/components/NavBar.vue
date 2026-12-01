@@ -4,7 +4,8 @@
        Esc pecha o menú aberto -->
   <!-- desde md o menú queda fixo arriba (sticky top-0) e a páxina pasa por debaixo; z-20 para quedar enriba do contido
        (o tooltip de Gardar usa z-10). No móbil desprázase coa páxina coma sempre -->
-  <nav class="flex flex-wrap items-center justify-between gap-2 bg-acento px-4 py-2 text-white md:sticky md:top-0 md:z-20 md:px-8" @keydown.esc="aberto = false">
+  <!-- estilo vidro líquido: barra crema esmerillada (barra-vidro, style.css) cunha liña verde abaixo, texto verde escuro -->
+  <nav class="barra-vidro flex flex-wrap items-center justify-between gap-2 border-b-2 border-acento-claro px-4 py-2 text-titulo md:sticky md:top-0 md:z-20 md:px-8" @keydown.esc="aberto = false">
     <div class="flex items-center gap-2 font-semibold">
       <!-- logo: corazón vermello cunha cruz branca (decorativo: o nome xa vai ao lado).
            O seu vermello é o do logo, non unha cor da interface: única excepción á paleta -->
@@ -22,10 +23,10 @@
     </div>
 
     <!-- botón ☰ só no móbil (md:hidden). aria-expanded di aos lectores de pantalla se o menú está aberto.
-         O contorno de foco vai en acento-claro: o "foco" da paleta non se vería sobre este verde -->
+         Sobre a barra crema xa se ve o contorno de foco normal (foco), sen excepción -->
     <button
       type="button"
-      class="inline-flex size-11 items-center justify-center rounded-md hover:bg-acento-escuro focus-visible:outline-acento-claro md:hidden"
+      class="inline-flex size-11 items-center justify-center rounded-full hover:bg-crema md:hidden"
       :aria-expanded="aberto"
       aria-controls="menu-principal"
       :aria-label="aberto ? 'Pechar o menú' : 'Abrir o menú'"
@@ -36,7 +37,7 @@
     </button>
 
     <!-- menú: no móbil só se ve se está aberto (ocupa toda a liña de abaixo); desde md sempre en liña.
-         Páxina actual subliñada: [&.router-link-active] é máis específico que border-transparent, así gaña sempre -->
+         Páxina actual subliñada en verde (acento): [&.router-link-active] é máis específico que border-transparent, así gaña sempre -->
     <ul
       id="menu-principal"
       class="w-full flex-col gap-1 pb-2 md:flex md:w-auto md:flex-row md:gap-4 md:pb-0"
@@ -45,7 +46,7 @@
       <li v-for="ligazon in ligazons" :key="ligazon.ruta">
         <RouterLink
           :to="ligazon.ruta"
-          class="block border-b-4 border-transparent px-2 py-2 font-semibold text-white no-underline focus-visible:outline-acento-claro md:px-0 md:py-1 [&.router-link-active]:border-acento-claro"
+          class="block border-b-4 border-transparent px-2 py-2 font-semibold text-titulo no-underline md:px-0 md:py-1 [&.router-link-active]:border-acento"
         >
           {{ ligazon.texto }}
         </RouterLink>
@@ -56,7 +57,7 @@
         <RouterLink
           to="/acceso"
           title="Acceso de usuario"
-          class="flex items-center gap-2 border-b-4 border-transparent px-2 py-2 font-semibold text-white no-underline focus-visible:outline-acento-claro md:px-0 md:py-1 [&.router-link-active]:border-acento-claro"
+          class="flex items-center gap-2 border-b-4 border-transparent px-2 py-2 font-semibold text-titulo no-underline md:px-0 md:py-1 [&.router-link-active]:border-acento"
         >
           <CircleUserRound class="size-6" aria-hidden="true" />
           <span class="md:sr-only">Acceso</span>

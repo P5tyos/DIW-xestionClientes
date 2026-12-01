@@ -18,8 +18,8 @@
     <section aria-labelledby="taboleiro-1" class="flex flex-col gap-6">
       <h2 id="taboleiro-1" class="pilula self-center px-5 py-2 text-xl font-semibold text-titulo">1 · Xestión de pacientes</h2>
 
-      <!-- menú de mostra: barra de vidro esmerillado (no real é a barra verde) -->
-      <nav class="barra-vidro flex flex-wrap items-center justify-between gap-2 rounded-full px-6 py-2" aria-label="Menú de mostra">
+      <!-- menú de mostra: a mesma barra de vidro esmerillado ca o menú real -->
+      <nav class="barra-vidro flex flex-wrap items-center justify-between gap-2 border-b-2 border-acento-claro px-6 py-2" aria-label="Menú de mostra">
         <span class="font-semibold text-titulo">Sanidad Teis</span>
         <ul class="flex flex-wrap gap-4 text-sm font-semibold">
           <li><a href="#" class="text-titulo no-underline" @click.prevent>Inicio</a></li>
@@ -120,8 +120,8 @@
       </div>
 
       <!-- pé de mostra: tamén barra de vidro -->
-      <footer class="barra-vidro rounded-full px-6 py-3 text-center text-sm">
-        © 2026 Sanidad Teis — <a href="#" class="underline" @click.prevent>Aviso Legal</a>
+      <footer class="barra-vidro border-t-2 border-acento-claro px-6 py-3 text-center text-sm">
+        © 2026 Sanidad Teis — <a href="#" class="text-titulo underline" @click.prevent>Aviso Legal</a>
       </footer>
     </section>
 
