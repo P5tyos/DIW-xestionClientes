@@ -6,6 +6,9 @@ import mongoose from "mongoose";
 import pacientesRutas from './rutas/pacientes.rutas.js';
 import doctoresRutas from './rutas/doctores.rutas.js';
 import citasRutas from './rutas/citas.rutas.js';
+import bcrypt from "bcrypt";
+import Usuario from "./modelos/Usuario.js";
+import authRutas from "./rutas/usuario.rutas.js"
 
 //creamos la aplicación de express
 const app = express()
@@ -14,6 +17,7 @@ app.use(express.json());
 app.use('/api/pacientes', pacientesRutas);
 app.use('/api/doctores', doctoresRutas);
 app.use('/api/citas', citasRutas);
+app.use('/api/aut', authRutas);
 
 
 //usa el port devinido en las variables del entorno y si no coge el 3000
@@ -67,6 +71,19 @@ app.get('/api/tarifas', (req, res) => {
     //enviamos los datos comorespuesta al cliente web
     res.json(datosJson)
 })
+
+async function creaAdmin() {
+    const existeAdmin = await Usuario.findOne({rol: "admin"});
+    if (!existeAdmin){
+        const passHash = await bcrypt.hash("admin123", 10)
+        await Usuario.create ({
+            dniusu: "99999999R",
+            mailusu: "admin@sanidadteis.com",
+            passusu: passHash,
+            rol: "admin",
+        });
+    }
+}
 
 //ponemos el servidor a escuchar en el puerto 3000
 async function iniciaServer() {
