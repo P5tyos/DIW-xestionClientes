@@ -2,18 +2,21 @@
 <!-- eslint-disable vue/max-attributes-per-line -->
 <template>
   <div class="w-full px-4 py-8 text-left md:px-8 md:py-12">
-    <TarxetaPanel class="mx-auto max-w-3xl">
+    <!-- estilo vidro líquido: panel de vidro transparente e, dentro, o título, cada apartado e o aviso
+         en píldoras crema (o texto nunca vai directo sobre o vidro); o vidro vese nos ocos -->
+    <TarxetaPanel variante="vidro" class="mx-auto flex max-w-3xl flex-col gap-6">
       <!-- títulos en orde (h1 → h2): os lectores de pantalla navegan pola páxina usando eses niveis -->
-      <h1 class="mb-6 text-4xl font-semibold text-titulo">Política de privacidad y confidencialidad</h1>
+      <h1 class="pilula px-4 py-4 text-4xl font-semibold text-titulo md:px-8">Política de privacidad y confidencialidad</h1>
 
       <!-- cada apartado escríbese unha soa vez (os textos están no script) -->
-      <section v-for="apartado in apartados" :key="apartado.titulo" class="mb-6">
+      <section v-for="apartado in apartados" :key="apartado.titulo" class="pilula p-4 md:p-8">
         <h2 class="mb-2 text-xl font-semibold text-titulo">{{ apartado.titulo }}</h2>
-        <p v-for="parrafo in apartado.parrafos" :key="parrafo" class="mb-3 leading-relaxed">{{ parrafo }}</p>
+        <p v-for="parrafo in apartado.parrafos" :key="parrafo" class="mb-3 leading-relaxed last:mb-0">{{ parrafo }}</p>
       </section>
 
-      <!-- aviso destacado nunha caixa co verde suave da paleta -->
-      <p class="rounded-md border-l-4 border-acento bg-acento-suave px-4 py-3 leading-relaxed">
+      <!-- aviso destacado nunha caixa co verde suave da paleta, cun marco verde fino arredor
+           (o borde só á esquerda curvábase nas esquinas redondeadas) -->
+      <p class="rounded-2xl border border-acento bg-acento-suave px-4 py-3 leading-relaxed md:px-8">
         <strong class="font-semibold text-titulo">Importante:</strong> Este texto tiene carácter informativo y forma
         parte de un proyecto didáctico. No sustituye una política de privacidad
         legal ni el asesoramiento de un profesional en materia de protección de
