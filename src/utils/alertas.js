@@ -1,7 +1,29 @@
 
 // GUARDAR EN CARPETA src/utils/alertas.js
 
-import Swal from 'sweetalert2'
+import SwalBase from 'sweetalert2'
+
+// Estilo vidro líquido para todas as alertas (configuración común: Swal.mixin).
+// - buttonsStyling: false → Swal non pinta os botóns: levan as nosas clases (xel verde, vidro crema, xel vermello),
+//   coas mesmas clases ca BotonAccion (escritas enteiras para que Tailwind as atope)
+// - o panel é unha píldora crema que desenfoca o que ten detrás (backdrop-blur). Swal mete o seu CSS ao cargar e ese CSS gaña ás nosas clases,
+//   por iso as do panel e dos textos levan "!" (importante)
+// - iconColor: as iconas coas cores da paleta (por defecto Swal usa azul, laranxa, verde claro…)
+const botonAlerta =
+  'inline-flex h-11 items-center justify-center gap-2 px-5 text-base font-semibold md:h-10 md:w-27 ' +
+  'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco'
+
+const Swal = SwalBase.mixin({
+    buttonsStyling: false,
+    iconColor: 'var(--color-acento)',
+    customClass: {
+        popup: 'pilula! text-texto! backdrop-blur-md!',
+        title: 'text-titulo!',
+        actions: 'gap-3',
+        confirmButton: `${botonAlerta} gel-acento`,
+        cancelButton: `${botonAlerta} vidro-boton text-acento`
+    }
+})
 
 // Alerta de éxito
 export const alertaExito = (mensaje, titulo = 'Correcto') => {
@@ -17,6 +39,7 @@ export const alertaExito = (mensaje, titulo = 'Correcto') => {
 export const alertaError = (mensaje, titulo = 'Erro') => {
     return Swal.fire({
         icon: 'error',
+        iconColor: 'var(--color-perigo)',
         title: titulo,
         text: mensaje,
         confirmButtonText: 'Aceptar'
@@ -56,8 +79,16 @@ export const alertaEliminar = (mensaje, titulo = 'Eliminar?') => {
         title: titulo,
         text: mensaje,
         showCancelButton: true,
+        iconColor: 'var(--color-perigo)',
         confirmButtonText: 'Eliminar',
-        confirmButtonColor: '#a63d3d', // perigo da paleta (Swal non le as variables CSS)
+        // botón Eliminar en xel vermello (o resto das clases vén do mixin de arriba)
+        customClass: {
+            popup: 'pilula! text-texto! backdrop-blur-md!',
+            title: 'text-titulo!',
+            actions: 'gap-3',
+            confirmButton: `${botonAlerta} gel-perigo`,
+            cancelButton: `${botonAlerta} vidro-boton text-acento`
+        },
         cancelButtonText: 'Cancelar',
         reverseButtons: true,
         focusCancel: true
