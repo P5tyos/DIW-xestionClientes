@@ -17,7 +17,7 @@ app.use(express.json());
 app.use('/api/pacientes', pacientesRutas);
 app.use('/api/doctores', doctoresRutas);
 app.use('/api/citas', citasRutas);
-app.use('/api/aut', authRutas);
+app.use('/api/auth', authRutas);
 
 
 //usa el port devinido en las variables del entorno y si no coge el 3000

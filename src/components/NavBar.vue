@@ -51,10 +51,22 @@
           {{ ligazon.texto }}
         </RouterLink>
       </li>
-      <!-- Acceso, ao final á dereita (coma na maioría das webs): no móbil icona + texto; desde md só a icona
-           (o texto queda para os lectores de pantalla con md:sr-only) -->
+      <!-- Acceso / Saír, ao final á dereita (coma na maioría das webs): no móbil icona + texto; desde md só a icona
+           (o texto queda para os lectores de pantalla con md:sr-only).
+           Sen sesión: ligazón a Acceso (silueta). Con sesión: botón Saír (porta con frecha), que pregunta antes de pechar -->
       <li class="md:ml-4">
+        <button
+          v-if="authStore.estaAutenticado"
+          type="button"
+          :title="`Pechar a sesión (${authStore.dniusu})`"
+          class="flex items-center gap-2 border-b-4 border-transparent px-2 py-2 font-semibold text-titulo md:px-0 md:py-1"
+          @click="pecharSesion"
+        >
+          <LogOut class="size-6" aria-hidden="true" />
+          <span class="md:sr-only">Saír</span>
+        </button>
         <RouterLink
+          v-else
           to="/acceso"
           title="Acceso de usuario"
           class="flex items-center gap-2 border-b-4 border-transparent px-2 py-2 font-semibold text-titulo no-underline md:px-0 md:py-1 [&.router-link-active]:border-acento"
@@ -69,8 +81,13 @@
 
 <script setup>
 import { ref, watch } from "vue";
-import { useRoute } from "vue-router";
-import { Menu, X, CircleUserRound } from "lucide-vue-next";
+import { useRoute, useRouter } from "vue-router";
+import { Menu, X, CircleUserRound, LogOut } from "lucide-vue-next";
+import { useauthStore } from "../store/authStore.js";
+import { alertaConfirmacion } from "../utils/alertas.js";
+
+const authStore = useauthStore(); // sesión do usuario (token, dni, rol…)
+const router = useRouter();
 
 const aberto = ref(false); // menú do móbil aberto ou pechado
 
@@ -91,4 +108,13 @@ const ruta = useRoute();
 watch(() => ruta.path, () => {
   aberto.value = false;
 });
+
+// botón Saír: pregunta antes de pechar a sesión. alertaConfirmacion devolve un obxecto: hai que mirar .isConfirmed
+async function pecharSesion() {
+  const resposta = await alertaConfirmacion("Seguro que queres pechar a sesión?", "Pechar sesión");
+  if (!resposta.isConfirmed) return;
+  authStore.logout(); // borra a sesión do estado e do localStorage
+  aberto.value = false; // pecha o menú do móbil
+  router.push("/"); // volve a Inicio
+}
 </script>

@@ -4,7 +4,7 @@ const API_URL = "http://localhost:3000/api/auth";
 
 export async function registroUsuario(dniusu, mailusu, passusu) {
     try {
-        const response = await axios.post(`${API_URL}registro`, {dniusu, mailusu, passusu });
+        const response = await axios.post(`${API_URL}/registrar`, {dniusu, mailusu, passusu });
         return response.data;
     } catch (error) {
         console.error("Error al registrar el usuario:", error);
@@ -14,7 +14,7 @@ export async function registroUsuario(dniusu, mailusu, passusu) {
     //function para logearse.
 export async function loginUsuario({usuario, password}) {
     try {
-        const response = await axios.post(`${API_URL}login`, {
+        const response = await axios.post(`${API_URL}/login`, {
             usuario, 
             password,
         });

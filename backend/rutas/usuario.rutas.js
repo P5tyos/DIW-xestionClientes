@@ -1,11 +1,15 @@
 import express from "express";
-import bycript from "bycrypt";
-import Usuario from "../modelos/Usuario";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import Usuario from "../modelos/Usuario.js";
 
 const router = express.Router();
 
-    //registro deusuario post
-router.get("/registrar", async (req, res) => {
+// clave para firmar os tokens (JWT): vén do .env (cada ordenador ten o seu)
+const JWT_SECRET = process.env.JWT_SECRET;
+
+    //registro deusuario post (POST: os datos van no corpo da petición; un GET non leva corpo)
+router.post("/registrar", async (req, res) => {
     const { dniusu, mailusu, passusu } = req.body;
     if (!dniusu || !mailusu || ! passusu) {
         return res.status(400).json({message: "Todos los campos son obligatorios!"})
@@ -16,7 +20,7 @@ router.get("/registrar", async (req, res) => {
         if (existeUser){
             return res.status(400).json({message: "El usuario ya existe!"})
         } else {
-            const haseadaPassword = await bycript.hash(passusu, 10);
+            const haseadaPassword = await bcrypt.hash(passusu, 10);
             const nuevoUsuario = new Usuario({dniusu, mailusu, passusu: haseadaPassword});
             await nuevoUsuario.save();
             return res.status(201).json({ message: "Usuario registrado con éxito!"});
@@ -25,6 +29,8 @@ router.get("/registrar", async (req, res) => {
         console.error("Error al registrar el usuario:", error);
         return res.status(500).json({message: "Error al registrar el usuario"});
     }
+});
+
 // INICIO DE SESIÓN
 
 // Definimos una ruta POST para permitir que los usuarios inicien sesión.
@@ -35,7 +41,7 @@ router.post("/login", async (req, res) => {
   // dniusu, mailusu  Si no se recibe ninguno, se utiliza una cadena vacía.
   const identificador = (
   req.body.usuario ||
-  req.body.dniusu.toUpperCase() ||
+  req.body.dniusu?.toUpperCase() ||
   req.body.mailusu ||
   ""
 ).trim();
@@ -131,5 +137,6 @@ router.post("/login", async (req, res) => {
       message: "Error al iniciar sesión"
     });
   }
-});
 })
+
+export default router;

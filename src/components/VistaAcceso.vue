@@ -5,8 +5,8 @@
   <TarxetaPanel variante="vidro" class="mx-auto w-full max-w-md text-left">
     <TituloSeccion><LogIn class="size-5" aria-hidden="true" /> Acceso de usuario</TituloSeccion>
 
-    <!-- de momento só o esqueleto: o envío non comproba nada (falta o backend de usuarios) -->
-    <form class="pilula flex flex-col gap-4 p-4 md:p-6" @submit.prevent="entrar">
+    <!-- Entrar envía DNI (ou correo) e contrasinal a /api/auth/login; se son correctos, garda a sesión (authStore) e vai a Inicio -->
+    <form class="pilula flex flex-col gap-4 p-4 md:p-6" @submit.prevent="handleLogin">
       <!-- accédese co DNI/NIE (o mesmo co que se rexistra); centrado, coma todos os DNI.
            autocomplete: así o navegador e os xestores de contrasinais recoñecen o formulario de acceso -->
       <CampoFormulario id="dni" etiqueta="DNI/NIE" v-slot="{ clases }">
@@ -36,18 +36,16 @@
         </BotonAccion>
       </CampoFormulario>
 
-      <!-- lembrar sesión á esquerda, contrasinal esquecido á dereita (no móbil, se non caben, un debaixo do outro) -->
-      <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <label class="flex items-center gap-2">
-          <input v-model="lembrar" type="checkbox" class="size-5 accent-acento" /> Lembrar a sesión
-        </label>
+      <!-- contrasinal esquecido, á dereita (sen "Lembrar a sesión": a sesión gárdase sempre, decisión do alumno) -->
+      <div class="flex justify-end text-sm">
         <!-- aínda non hai páxina para recuperalo: é un botón con aspecto de ligazón que avisa diso -->
         <button type="button" class="text-acento underline hover:text-acento-escuro" @click="contrasinalEsquecido">
           Esqueciches o contrasinal?
         </button>
       </div>
 
-      <BotonAccion tipo="submit" class="w-full">Entrar</BotonAccion>
+      <!-- cargando: bloqueado mentres se espera a resposta do servidor (evita enviar dúas veces) -->
+      <BotonAccion tipo="submit" class="w-full" :disabled="cargando">{{ cargando ? "Entrando…" : "Entrar" }}</BotonAccion>
 
       <!-- rexistro de usuarios novos: abre a súa propia páxina -->
       <p class="text-center text-sm">
@@ -62,23 +60,69 @@
 /// Zona de declaracións
 
 import { ref } from "vue";
+import { useRouter } from "vue-router";
 import { LogIn, Eye, EyeOff } from "lucide-vue-next";
-import { alertaInfo } from "../utils/alertas.js";
+import { loginUsuario } from "../api/auth.js";
+import { useauthStore } from "../store/authStore.js";
+import { alertaError, alertaInfo } from "../utils/alertas.js";
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import TituloSeccion from "./comun/TituloSeccion.vue";
 import CampoFormulario from "./comun/CampoFormulario.vue";
 import BotonAccion from "./comun/BotonAccion.vue";
 
-const dni = ref(""); // DNI/NIE escrito (é o nome de usuario)
+const router = useRouter();
+const authStore = useauthStore(); // sesión do usuario (token, dni, rol…)
+
+const dni = ref(""); // DNI/NIE (ou correo) escrito: é o nome de usuario
 const contrasinal = ref(""); // contrasinal escrito
 const verContrasinal = ref(false); // true = o contrasinal vese en texto normal
-const lembrar = ref(false); // checkbox "Lembrar a sesión"
+const cargando = ref(false); // true mentres se espera a resposta do servidor
 
 /// Zona de métodos ou funcións
 
-// botón Entrar: de momento só avisa (o acceso real precisa usuarios e contrasinais no backend)
-function entrar() {
-  alertaInfo("O acceso aínda non está dispoñible.");
+// botón Entrar: envía os datos ao servidor; se son correctos garda a sesión e vai a Inicio
+async function handleLogin() {
+  const usuarioLimpo = dni.value.trim();
+  // os campos levan "required", pero Enter cun campo só con espazos pasaría igual
+  if (!usuarioLimpo || !contrasinal.value.trim()) {
+    alertaError("Debes indicar usuario (DNI ou correo) e contrasinal.");
+    return;
+  }
+
+  cargando.value = true;
+  try {
+    // o backend acepta "usuario" (DNI ou correo) e "password"
+    const data = await loginUsuario({
+      usuario: usuarioLimpo,
+      password: contrasinal.value,
+    });
+
+    if (!data?.token) {
+      throw new Error("Non se recibiu un token de autenticación válido.");
+    }
+
+    // garda a sesión (tamén no localStorage: segue despois de F5)
+    authStore.setAuthData({
+      dniusu: data.dniusu,
+      mailusu: data.mailusu,
+      rol: data.rol,
+      token: data.token,
+    });
+
+    contrasinal.value = ""; // non deixamos o contrasinal na memoria do formulario
+    await router.push("/");
+  } catch (err) {
+    // a mensaxe do servidor (ex.: "Credenciales incorrectas") ou, se non hai, a do erro
+    alertaError(
+      err.response?.data?.message ||
+        err.response?.data?.mensaje ||
+        err.response?.data?.error ||
+        err.message ||
+        "Erro ao iniciar sesión.",
+    );
+  } finally {
+    cargando.value = false;
+  }
 }
 
 // ligazón "Esqueciches o contrasinal?": de momento só avisa
