@@ -6,9 +6,6 @@
        Páxina estática: datos de exemplo, sen chamadas á API. Usa as clases @utility do final de style.css
        e non os compoñentes de comun/, así o resto da app non cambia ata que aprobemos o estilo -->
   <div class="flex flex-col gap-12 px-2 py-6 md:px-0">
-    <!-- fondo fixo e nítido só para esta páxina (tapa o fondo do body) -->
-    <div class="fondo-vidro" aria-hidden="true"></div>
-
     <header class="pilula mx-auto max-w-3xl px-6 py-4 text-center">
       <h1 class="text-2xl font-semibold text-titulo md:text-4xl">Maqueta: vidro líquido</h1>
       <p class="mt-2 text-sm">

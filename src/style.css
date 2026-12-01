@@ -21,7 +21,7 @@
   --color-acento-suave: #EEF7F1;  /* cabeceiras de táboa, hovers suaves */
   --color-fondo: #EEF7F1;         /* fondo da páxina (detrás da imaxe) */
 
-  /* cremas (proba do vidro líquido): para suavizar tanto verde, coma a luz do fondo */
+  /* cremas (estilo vidro líquido): para suavizar tanto verde, coma a luz do fondo */
   --color-crema: #FBF5EA;         /* píldoras, barras. titulo 7.1:1, acento 4.6:1, texto 8.7:1 */
   --color-crema-claro: #FFFBF4;   /* parte alta das píldoras (lado da luz) */
 
@@ -53,7 +53,9 @@
   body {
     min-width: 320px;
     color: var(--color-texto);
-    background: var(--color-fondo) url('./assets/imgFondo.png') center / cover fixed no-repeat;
+    /* a imaxe de fondo vai nunha capa fixa en App.vue (clase fondo-vidro): background-attachment: fixed non funciona en iPhone.
+       Esta cor só se ve mentres carga a imaxe */
+    background: var(--color-crema);
   }
 
   /* ligazóns co verde da paleta en vez do azul/morado do navegador */
@@ -73,8 +75,8 @@
 }
 
 /* ============================================================
-   VIDRO LÍQUIDO (proba, fase 1): clases para a maqueta /maqueta (MaquetaVidro.vue).
-   Son @utility: non fan nada ata que unha plantilla as usa, así o resto da app non cambia.
+   VIDRO LÍQUIDO: clases do estilo de vidro (todas se ven xuntas na maqueta /maqueta, MaquetaVidro.vue).
+   Son @utility: só afectan aos elementos que as usan.
    Unha soa luz para toda a pantalla: a da imaxe de fondo, arriba á esquerda,
    así todas as sombras caen cara abaixo á dereita e o aro brilla máis arriba á esquerda.
    Premido (:active): o elemento baixa 1 px cara á súa sombra, a sombra encolle e o interior escurece
