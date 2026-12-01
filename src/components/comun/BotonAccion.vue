@@ -24,20 +24,22 @@ defineProps({
   tipo: { type: String, default: "button" },
 });
 
-// clases comúns: 44 px de alto no móbil e 40 px desde md, foco visible e aspecto de desactivado
+// clases comúns: 44 px de alto no móbil e 40 px desde md, foco visible e aspecto de desactivado.
+// Sen rounded-md: a forma de píldora, as sombras e o efecto ao premer veñen das clases de vidro (style.css)
 const base =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-md text-base font-semibold no-underline md:h-10 " +
+  "inline-flex h-11 items-center justify-center gap-2 text-base font-semibold no-underline md:h-10 " +
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco " +
   "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-desactivado disabled:text-texto-desactivado";
 
 // clases de cada variante (escritas enteiras: Tailwind só xera as clases que atopa completas no código).
-// Desactivado gaña ao hover: en Tailwind v4 as clases disabled: van despois das hover: no CSS
+// Estilo vidro líquido: xel verde só para a acción principal, xel vermello para Eliminar, o resto vidro crema.
+// O hover, o premido (:active) e o desactivado de cada clase de vidro están en style.css
 const variantes = {
-  principal: "px-5 bg-acento text-white hover:bg-acento-escuro",
-  secundario: "px-5 border border-acento bg-white text-acento hover:bg-acento-suave",
-  perigo: "px-5 bg-perigo text-white hover:brightness-90",
-  icona: "size-11 md:size-10 border border-borde bg-white text-titulo hover:bg-acento-suave",
-  // icona de borrar: contorno e icona vermellos; ao pasar o rato, fondo vermello suave
-  "icona-perigo": "size-11 md:size-10 border border-perigo bg-white text-perigo hover:bg-perigo-suave",
+  principal: "px-5 gel-acento",
+  secundario: "px-5 vidro-boton text-acento",
+  perigo: "px-5 gel-perigo",
+  icona: "size-11 md:size-10 vidro-boton text-titulo",
+  // icona de borrar: igual, coa icona en vermello
+  "icona-perigo": "size-11 md:size-10 vidro-boton text-perigo",
 };
 </script>

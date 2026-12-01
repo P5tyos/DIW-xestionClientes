@@ -24,9 +24,10 @@ defineProps({
   erro: { type: Boolean, default: false },        // campo marcado con erro
 });
 
-// clases comúns de todos os campos: 44 px de alto no móbil e 40 px desde md, marco gris, esquinas de 6 px
+// clases comúns de todos os campos: 44 px de alto no móbil e 40 px desde md, marco gris.
+// campo-vidro (style.css): forma de píldora e sombra por dentro (campo afundido); o anel de foco segue funcionando
 const base =
-  "h-11 w-full min-w-0 rounded-md border px-3 text-base md:h-10 " +
+  "campo-vidro h-11 w-full min-w-0 border px-4 text-base md:h-10 " +
   "focus:outline-none disabled:bg-desactivado disabled:text-texto-desactivado";
 
 // normal: marco gris; con foco, marco verde e anel verde claro
