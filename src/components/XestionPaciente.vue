@@ -6,11 +6,13 @@
 <!-- eslint-disable vue/singleline-html-element-content-newline -->
 <!-- eslint-disable vue/max-attributes-per-line -->
 <template>
-  <!-- rounded-t-none: as esquinas de arriba rectas, para que o panel quede pegado ao menú sen oco; as de abaixo seguen redondeadas -->
-  <TarxetaPanel etiqueta="div" class="w-full rounded-t-none text-left">
+  <!-- rounded-t-none: as esquinas de arriba rectas, para que o panel quede pegado ao menú sen oco; as de abaixo seguen redondeadas.
+       variante="vidro": panel de vidro transparente; todo o que leva texto vai dentro en píldoras crema (pilula) -->
+  <TarxetaPanel etiqueta="div" variante="vidro" class="w-full rounded-t-none text-left">
     <TituloSeccion><Users class="size-5" aria-hidden="true" /> Xestión de pacientes</TituloSeccion>
 
-    <form class="mb-8 flex flex-col gap-4" @submit.prevent="guardarPaciente">
+    <!-- o formulario enteiro nunha píldora crema: as etiquetas e os textos lense ben (non van directos sobre o vidro) -->
+    <form class="pilula mb-8 flex flex-col gap-4 p-4 md:p-6" @submit.prevent="guardarPaciente">
       <!-- validación: o erro aparece ao saír do campo (@blur); mentres hai erro, revalídase con cada tecla (@input)
            e desaparece en canto o valor é correcto. O valor escrito nunca se borra -->
 
@@ -165,7 +167,7 @@
             </BotonAccion>
             <span
               v-if="motivoNonGardar"
-              class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-md bg-titulo px-3 py-2 text-sm whitespace-nowrap text-white pointer-fine:group-hover:block"
+              class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-xl bg-titulo px-3 py-2 text-sm whitespace-nowrap text-white pointer-fine:group-hover:block"
               aria-hidden="true"
             >
               {{ motivoNonGardar }}
@@ -201,11 +203,12 @@
       </template>
     </TituloSeccion>
     <!-- mentres non se edita, o que se escribe no formulario filtra a táboa -->
-    <p v-if="filtroActivo" class="mb-2 text-sm italic">
+    <p v-if="filtroActivo" class="pilula mb-2 w-fit px-4 py-2 text-sm italic">
       Mostrando {{ pacientesFiltrados.length }} de {{ pacientes.length }} pacientes (filtrados polo formulario)
     </p>
-    <!-- no móbil a táboa desprázase en horizontal dentro do seu contedor (non a páxina enteira) -->
-    <div v-if="pacientesFiltrados.length > 0" class="overflow-x-auto">
+    <!-- no móbil a táboa desprázase en horizontal dentro do seu contedor (non a páxina enteira).
+         O contedor é unha píldora crema; a táboa mantén a grella completa (guía de estilo) -->
+    <div v-if="pacientesFiltrados.length > 0" class="pilula overflow-x-auto p-2">
       <table class="w-full border-collapse text-sm">
         <caption class="sr-only">Listaxe de pacientes</caption>
         <thead class="bg-acento-suave text-titulo">
@@ -239,7 +242,8 @@
             <td class="border border-acento-claro p-3">{{ p.munipac }}</td>
             <!-- NEW FIELD · STEP 6b/8 -->
             <!-- <td class="border border-acento-claro p-3">{{ p.alerpac }}</td> -->
-            <td class="border border-acento-claro p-3">
+            <!-- p-1.5: a metade de marxe ca as outras celas, para que os botóns non fagan as filas tan altas -->
+            <td class="border border-acento-claro p-1.5">
               <!-- pacientes.indexOf(p): a posición na listaxe completa (co filtro, o index da fila non é o mesmo) -->
               <div class="flex justify-center gap-2">
                 <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a ${p.nomepac} ${p.apelpac}`" @click="editarUsuario(pacientes.indexOf(p))">
@@ -254,8 +258,8 @@
         </tbody>
       </table>
     </div>
-    <p v-else-if="filtroActivo">Ningún paciente coincide co filtro.</p>
-    <p v-else>Non hai pacientes cargados.</p>
+    <p v-else-if="filtroActivo" class="pilula w-fit px-4 py-2">Ningún paciente coincide co filtro.</p>
+    <p v-else class="pilula w-fit px-4 py-2">Non hai pacientes cargados.</p>
   </TarxetaPanel>
 </template>
 

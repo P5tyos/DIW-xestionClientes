@@ -24,12 +24,12 @@ defineProps({
   tipo: { type: String, default: "button" },
 });
 
-// clases comúns: 44 px de alto no móbil e 40 px desde md, foco visible e aspecto de desactivado.
-// Sen rounded-md: a forma de píldora, as sombras e o efecto ao premer veñen das clases de vidro (style.css)
+// clases comúns: 44 px de alto no móbil e 40 px desde md, foco visible e cursor de "non permitido" se está desactivado.
+// Sen rounded-md: a forma de píldora, as sombras, o efecto ao premer e o aspecto de desactivado
+// (gris, plano, marco discontinuo) veñen das clases de vidro (style.css)
 const base =
   "inline-flex h-11 items-center justify-center gap-2 text-base font-semibold no-underline md:h-10 " +
-  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco " +
-  "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-desactivado disabled:text-texto-desactivado";
+  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco disabled:cursor-not-allowed";
 
 // clases de cada variante (escritas enteiras: Tailwind só xera as clases que atopa completas no código).
 // Estilo vidro líquido: xel verde só para a acción principal, xel vermello para Eliminar, o resto vidro crema.

@@ -167,9 +167,11 @@
     filter: drop-shadow(2px 2px 3px rgb(46 125 92 / 0.35));
     box-shadow: inset 2px 4px 8px rgb(10 45 28 / 0.55), inset 0 -2px 2px rgb(255 255 255 / 0.3);
   }
+  /* desactivado: plano (sen sombras nin brillo), gris e con marco discontinuo, para que se note que non se pode usar */
   &:disabled {
     background: var(--color-desactivado);
     color: var(--color-texto-desactivado);
+    border: 1px dashed var(--color-borde);
     text-shadow: none;
     filter: none;
     box-shadow: none;
@@ -199,9 +201,11 @@
     filter: drop-shadow(2px 2px 3px rgb(166 61 61 / 0.32));
     box-shadow: inset 2px 4px 8px rgb(70 15 15 / 0.55), inset 0 -2px 2px rgb(255 255 255 / 0.3);
   }
+  /* desactivado: plano (sen sombras nin brillo), gris e con marco discontinuo, para que se note que non se pode usar */
   &:disabled {
     background: var(--color-desactivado);
     color: var(--color-texto-desactivado);
+    border: 1px dashed var(--color-borde);
     text-shadow: none;
     filter: none;
     box-shadow: none;
@@ -224,9 +228,11 @@
     background: var(--color-crema);
     box-shadow: 1px 1px 3px rgb(27 94 58 / 0.14), inset 2px 3px 6px rgb(27 94 58 / 0.18);
   }
+  /* desactivado: igual ca os xeles (plano, gris, marco discontinuo) */
   &:disabled {
     background: var(--color-desactivado);
     color: var(--color-texto-desactivado);
+    border: 1px dashed var(--color-borde);
     box-shadow: none;
   }
 }

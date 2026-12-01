@@ -5,7 +5,7 @@
     <figure class="mb-8 motion-safe:animate-entrada">
       <!-- marco do vídeo: 60 % da altura da pantalla, así debaixo aínda asoma o contido
            (h-[60vh] é un valor acordado para esta páxina, excepción á regra de non inventar valores) -->
-      <div class="relative h-[60vh] min-h-60 overflow-hidden rounded-xl bg-titulo shadow-md">
+      <div class="relative h-[60vh] min-h-60 overflow-hidden rounded-3xl bg-titulo shadow-md">
         <!-- vídeo decorativo: sen son, en bucle; aria-hidden porque non transmite información.
              Sen "autoplay": arráncase desde o script só se o usuario non pediu "movemento reducido".
              preload="none": a quen non o reproduce non se lle descarga, só ve o póster -->
@@ -41,45 +41,49 @@
       <!-- crédito do vídeo (licenza Pexels: non obrigatorio, pero boa práctica). Detalles en public/video/CREDITOS.txt.
            Vai sobre unha etiqueta clara para que se lea encima da imaxe de fondo -->
       <figcaption class="mt-2 text-right text-sm">
-        <span class="rounded-md bg-white/90 px-2 py-1">
+        <span class="rounded-full bg-crema-claro/90 px-3 py-1">
           Vídeo: <a href="https://www.pexels.com/es-es/@mikhail-nilov/" target="_blank" rel="noopener noreferrer" class="underline">Mikhail Nilov</a>
           e outros autores de <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" class="underline">Pexels</a>
         </span>
       </figcaption>
     </figure>
 
-    <!-- presentación -->
-    <TarxetaPanel class="mx-auto mb-10 max-w-3xl text-center">
-      <h1 class="mb-4 text-4xl leading-tight font-semibold text-titulo">Bienvenido a Sanidad Teis</h1>
-      <p class="mb-4 text-xl font-semibold text-acento">Tu centro de salud de confianza en el barrio de Teis</p>
-      <p class="leading-relaxed">
-        En Sanidad Teis ofrecemos atención médica cercana, profesional y accesible
-        para toda la familia. Contamos con un equipo comprometido con tu bienestar
-        y con las últimas herramientas digitales para facilitar la gestión de tus
-        datos y citas.
-      </p>
-    </TarxetaPanel>
+    <!-- estilo vidro líquido: un panel de vidro transparente con todo o contido; cada bloque de texto
+         nunha píldora crema (o texto nunca vai directo sobre o vidro). O vidro vese nos ocos e aos lados -->
+    <TarxetaPanel variante="vidro" etiqueta="div" class="flex flex-col gap-6">
+      <!-- presentación -->
+      <section class="pilula mx-auto max-w-3xl p-4 text-center md:p-8">
+        <h1 class="mb-4 text-4xl leading-tight font-semibold text-titulo">Bienvenido a Sanidad Teis</h1>
+        <p class="mb-4 text-xl font-semibold text-titulo">Tu centro de salud de confianza en el barrio de Teis</p>
+        <p class="leading-relaxed">
+          En Sanidad Teis ofrecemos atención médica cercana, profesional y accesible
+          para toda la familia. Contamos con un equipo comprometido con tu bienestar
+          y con las últimas herramientas digitales para facilitar la gestión de tus
+          datos y citas.
+        </p>
+      </section>
 
-    <!-- accesos rápidos: unha columna no móbil, tres desde md -->
-    <section class="mb-10 grid gap-6 md:grid-cols-3">
-      <TarxetaPanel v-for="tarxeta in tarxetas" :key="tarxeta.ruta" etiqueta="div" class="flex flex-col items-start">
-        <h2 class="mb-2 text-2xl font-semibold text-titulo">{{ tarxeta.titulo }}</h2>
-        <p class="mb-4 flex-1 leading-relaxed">{{ tarxeta.texto }}</p>
-        <!-- motion-safe: o pequeno salto ao pasar o rato só para quen non pediu "movemento reducido" -->
-        <BotonAccion :to="tarxeta.ruta" class="motion-safe:transition motion-safe:hover:-translate-y-0.5">
-          {{ tarxeta.boton }}
-        </BotonAccion>
-      </TarxetaPanel>
-    </section>
+      <!-- accesos rápidos: unha columna no móbil, tres desde md -->
+      <section class="grid gap-6 md:grid-cols-3">
+        <div v-for="tarxeta in tarxetas" :key="tarxeta.ruta" class="pilula flex flex-col items-start p-4 md:p-8">
+          <h2 class="mb-2 text-2xl font-semibold text-titulo">{{ tarxeta.titulo }}</h2>
+          <p class="mb-4 flex-1 leading-relaxed">{{ tarxeta.texto }}</p>
+          <!-- motion-safe: o pequeno salto ao pasar o rato só para quen non pediu "movemento reducido" -->
+          <BotonAccion :to="tarxeta.ruta" class="motion-safe:transition motion-safe:hover:-translate-y-0.5">
+            {{ tarxeta.boton }}
+          </BotonAccion>
+        </div>
+      </section>
 
-    <!-- contacto: unha columna no móbil, dúas desde md -->
-    <TarxetaPanel class="mx-auto max-w-3xl">
-      <h2 class="mb-4 text-2xl font-semibold text-titulo">Información de contacto</h2>
-      <ul class="grid gap-x-8 gap-y-3 leading-normal md:grid-cols-2">
-        <li v-for="dato in contacto" :key="dato.nome">
-          <strong class="font-semibold text-titulo">{{ dato.nome }}:</strong> {{ dato.valor }}
-        </li>
-      </ul>
+      <!-- contacto: unha columna no móbil, dúas desde md -->
+      <section class="pilula mx-auto w-full max-w-3xl p-4 md:p-8">
+        <h2 class="mb-4 text-2xl font-semibold text-titulo">Información de contacto</h2>
+        <ul class="grid gap-x-8 gap-y-3 leading-normal md:grid-cols-2">
+          <li v-for="dato in contacto" :key="dato.nome">
+            <strong class="font-semibold text-titulo">{{ dato.nome }}:</strong> {{ dato.valor }}
+          </li>
+        </ul>
+      </section>
     </TarxetaPanel>
   </div>
 </template>
