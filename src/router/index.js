@@ -13,6 +13,7 @@ import TariFas from "../components/TariFas.vue"
 import AxendaDia from "../components/AxendaDia.vue"
 import VistaAcceso from "../components/VistaAcceso.vue"
 import VistaRexistro from "../components/VistaRexistro.vue"
+import MaquetaVidro from "../components/MaquetaVidro.vue"
 
 
 const routes = [
@@ -28,6 +29,7 @@ const routes = [
     {path: '/axenda', name: 'AxendaDia', component: AxendaDia},
     {path: '/acceso', name: 'VistaAcceso', component: VistaAcceso},
     {path: '/rexistro', name: 'VistaRexistro', component: VistaRexistro},
+    {path: '/maqueta', name: 'MaquetaVidro', component: MaquetaVidro}, // proba do estilo vidro líquido (sen ligazón no menú)
     {path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound}
 ];
 

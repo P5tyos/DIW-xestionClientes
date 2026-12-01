@@ -21,6 +21,10 @@
   --color-acento-suave: #EEF7F1;  /* cabeceiras de táboa, hovers suaves */
   --color-fondo: #EEF7F1;         /* fondo da páxina (detrás da imaxe) */
 
+  /* cremas (proba do vidro líquido): para suavizar tanto verde, coma a luz do fondo */
+  --color-crema: #FBF5EA;         /* píldoras, barras. titulo 7.1:1, acento 4.6:1, texto 8.7:1 */
+  --color-crema-claro: #FFFBF4;   /* parte alta das píldoras (lado da luz) */
+
   /* texto e estados */
   --color-texto: #3a4a41;
   --color-perigo: #a63d3d;        /* único vermello: erros, obrigatorio, Eliminar */
@@ -66,4 +70,182 @@
     outline: 3px solid var(--color-foco);
     outline-offset: 2px;
   }
+}
+
+/* ============================================================
+   VIDRO LÍQUIDO (proba, fase 1): clases para a maqueta /maqueta (MaquetaVidro.vue).
+   Son @utility: non fan nada ata que unha plantilla as usa, así o resto da app non cambia.
+   Unha soa luz para toda a pantalla: a da imaxe de fondo, arriba á esquerda,
+   así todas as sombras caen cara abaixo á dereita e o aro brilla máis arriba á esquerda.
+   Premido (:active): o elemento baixa 1 px cara á súa sombra, a sombra encolle e o interior escurece
+   ============================================================ */
+
+/* fondo: capa fixa e nítida (nunca desenfocada). A imaxe ancórase abaixo á dereita,
+   así no móbil (vertical) segue vendo a cruz de vidro */
+@utility fondo-vidro {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background: var(--color-crema) url("./assets/fondo-vidro.webp") right bottom / cover no-repeat;
+}
+
+/* panel de vidro: case transparente (0-4 % de branco). O que o fai ver vidro é o bordo:
+   un aro brillante (::before), un brillo branco por dentro que se apaga en ~20 px e a sombra cara abaixo á dereita */
+@utility panel-vidro {
+  position: relative;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0));
+  backdrop-filter: blur(3px) saturate(130%);
+  box-shadow:
+    22px 28px 50px rgb(27 94 58 / 0.16),
+    5px 7px 14px rgb(27 94 58 / 0.08),
+    inset 0 2px 1px rgb(255 255 255 / 0.95),
+    inset 2px 0 1px rgb(255 255 255 / 0.7),
+    inset 0 -2px 2px rgb(255 255 255 / 0.4),
+    inset -2px 0 2px rgb(255 255 255 / 0.25),
+    inset 0 0 0 1px rgb(255 255 255 / 0.3),
+    inset 0 0 22px 2px rgb(255 255 255 / 0.42),
+    inset 0 0 6px rgb(255 255 255 / 0.5);
+
+  /* aro de cristal de 2 px: un degradado recortado (mask) para que só quede o bordo; máis branco arriba á esquerda */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: linear-gradient(140deg, #fff, rgb(255 255 255 / 0.15) 40%, rgb(255 255 255 / 0.1) 60%, rgb(255 255 255 / 0.6));
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+}
+
+/* píldora crema: para texto, táboas e bloques que deben lerse ben (o texto nunca vai directo sobre o vidro) */
+@utility pilula {
+  border-radius: 20px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-crema-claro) 96%, transparent), color-mix(in srgb, var(--color-crema) 92%, transparent));
+  box-shadow: 8px 10px 22px rgb(27 94 58 / 0.12), inset 0 2px 1px #fff;
+}
+
+/* campo de vidro: só a forma e a sombra; o marco e as cores seguen sendo os de CampoFormulario
+   (borde, bg-white, erro, desactivado). A sombra suma as variables de Tailwind, así o anel de foco (ring) segue funcionando.
+   Sombra por dentro arriba á esquerda: o campo parece afundido */
+@utility campo-vidro {
+  border-radius: 999px;
+  --tw-shadow: inset 2px 3px 4px rgb(27 94 58 / 0.1), 0 1px 0 #fff;
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+/* botón xel verde (só a acción principal, Gardar): translúcido, coa súa sombra de cor que se ve a través (drop-shadow).
+   Texto branco ≥ 4.8:1 na zona do texto, mesmo sobre branco */
+@utility gel-acento {
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  color: #fff;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--color-acento) 86%, transparent),
+    color-mix(in srgb, var(--color-acento-escuro) 92%, transparent));
+  text-shadow: 0 1px 2px rgb(10 45 28 / 0.6);
+  filter: drop-shadow(7px 9px 9px rgb(46 125 92 / 0.35));
+  box-shadow: inset 0 3px 2px rgb(255 255 255 / 0.55), inset 0 -5px 10px rgb(10 45 28 / 0.35);
+  transition: filter 120ms, box-shadow 120ms, translate 120ms, background 120ms;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--color-acento-escuro) 90%, transparent),
+      color-mix(in srgb, var(--color-acento-escuro) 80%, black));
+  }
+  /* premido: baixa cara á sombra, a sombra case desaparece e a luz de dentro vira sombra */
+  &:active:not(:disabled) {
+    translate: 1px 2px;
+    filter: drop-shadow(2px 2px 3px rgb(46 125 92 / 0.35));
+    box-shadow: inset 2px 4px 8px rgb(10 45 28 / 0.55), inset 0 -2px 2px rgb(255 255 255 / 0.3);
+  }
+  &:disabled {
+    background: var(--color-desactivado);
+    color: var(--color-texto-desactivado);
+    text-shadow: none;
+    filter: none;
+    box-shadow: none;
+  }
+}
+
+/* botón xel vermello (Eliminar): igual ca o verde, co vermello da paleta */
+@utility gel-perigo {
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  color: #fff;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--color-perigo) 86%, transparent),
+    color-mix(in srgb, var(--color-perigo) 75%, black));
+  text-shadow: 0 1px 2px rgb(70 15 15 / 0.6);
+  filter: drop-shadow(7px 9px 9px rgb(166 61 61 / 0.32));
+  box-shadow: inset 0 3px 2px rgb(255 255 255 / 0.5), inset 0 -5px 10px rgb(70 15 15 / 0.35);
+  transition: filter 120ms, box-shadow 120ms, translate 120ms, background 120ms;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--color-perigo) 80%, black),
+      color-mix(in srgb, var(--color-perigo) 65%, black));
+  }
+  &:active:not(:disabled) {
+    translate: 1px 2px;
+    filter: drop-shadow(2px 2px 3px rgb(166 61 61 / 0.32));
+    box-shadow: inset 2px 4px 8px rgb(70 15 15 / 0.55), inset 0 -2px 2px rgb(255 255 255 / 0.3);
+  }
+  &:disabled {
+    background: var(--color-desactivado);
+    color: var(--color-texto-desactivado);
+    text-shadow: none;
+    filter: none;
+    box-shadow: none;
+  }
+}
+
+/* botón de vidro (secundario, iconas, chips): píldora crema co aro brillante; o texto segue en verde da paleta */
+@utility vidro-boton {
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  background: linear-gradient(180deg, var(--color-crema-claro), color-mix(in srgb, var(--color-crema) 92%, transparent));
+  box-shadow: 6px 8px 16px rgb(27 94 58 / 0.14), inset 0 2px 1px #fff, inset 0 -2px 3px rgb(27 94 58 / 0.06);
+  transition: box-shadow 120ms, translate 120ms, background 120ms;
+
+  &:hover:not(:disabled) {
+    background: var(--color-crema);
+  }
+  &:active:not(:disabled) {
+    translate: 1px 2px;
+    background: var(--color-crema);
+    box-shadow: 1px 1px 3px rgb(27 94 58 / 0.14), inset 2px 3px 6px rgb(27 94 58 / 0.18);
+  }
+  &:disabled {
+    background: var(--color-desactivado);
+    color: var(--color-texto-desactivado);
+    box-shadow: none;
+  }
+}
+
+/* barra fixa (menú, pé): vidro esmerillado crema case opaco (88 % + desenfoque),
+   se non, o contido que pasa por debaixo vese desordenado. Unha liña verde fina dálle a identidade */
+@utility barra-vidro {
+  background: color-mix(in srgb, var(--color-crema-claro) 88%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 6px 8px 20px rgb(27 94 58 / 0.1), inset 0 1px 0 #fff, inset 0 -2px 0 var(--color-acento-claro);
+}
+
+/* tarxeta irisada (como moito 1 por pantalla): o mesmo aro ca o panel e un degradado
+   de crema a verde e turquesa claros. Texto escuro (titulo) */
+@utility tarxeta-iris {
+  position: relative;
+  border-radius: 28px;
+  background: linear-gradient(135deg,
+    color-mix(in oklch, var(--color-crema-claro) 90%, transparent),
+    color-mix(in oklch, var(--color-crema) 85%, transparent) 35%,
+    color-mix(in oklch, color-mix(in oklch, var(--color-banda) 70%, #9fd8e0) 80%, transparent));
+  filter: drop-shadow(10px 12px 16px rgb(27 94 58 / 0.2));
+  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.95), inset 2px 0 1px rgb(255 255 255 / 0.7), inset 0 0 22px 2px rgb(255 255 255 / 0.45);
 }
