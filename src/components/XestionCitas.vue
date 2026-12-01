@@ -3,11 +3,13 @@
 <!-- eslint-disable vue/attributes-order -->
 <!-- eslint-disable vue/max-attributes-per-line -->
 <template>
-  <!-- rounded-t-none: as esquinas de arriba rectas, para que o panel quede pegado ao menú sen oco -->
-  <TarxetaPanel etiqueta="div" class="w-full rounded-t-none text-left">
+  <!-- rounded-t-none: as esquinas de arriba rectas, para que o panel quede pegado ao menú sen oco.
+       variante="vidro": panel de vidro transparente; todo o que leva texto vai dentro en píldoras crema (pilula) -->
+  <TarxetaPanel etiqueta="div" variante="vidro" class="w-full rounded-t-none text-left">
     <TituloSeccion><CalendarDays class="size-5" aria-hidden="true" /> Xestión de citas</TituloSeccion>
 
-    <form class="mb-8 flex flex-col gap-4" @submit.prevent="guardarCita">
+    <!-- o formulario enteiro nunha píldora crema: as etiquetas e os textos lense ben (non van directos sobre o vidro) -->
+    <form class="pilula mb-8 flex flex-col gap-4 p-4 md:p-6" @submit.prevent="guardarCita">
       <!-- fila 1: ID da cita, DNI do paciente, nome do doctor, ID do doctor e 🧹 (ningún se escribe).
            ID cita, DNI e ID doctor co mesmo ancho (md:w-60, o que precisan os _id de 24 caracteres).
            No móbil, un por fila; desde md en liña, co 🧹 aliñado abaixo cos campos -->
@@ -19,7 +21,7 @@
 
         <!-- DNI e ID do doctor non se escriben: son ligazóns que abren Pacientes / Doctores, onde o seleccionado aparece
              cargado no formulario (alí se escolle ou se cambia). Sen ninguén seleccionado mostran "—".
-             Parecen campos, pero co texto verde subliñado de ligazón. Unha <label for> non pode apuntar a unha ligazón,
+             Parecen campos (mesma forma de píldora, campo-vidro), pero co texto verde subliñado de ligazón. Unha <label for> non pode apuntar a unha ligazón,
              por iso a etiqueta é un <span> unido con aria-labelledby -->
         <div class="flex flex-col gap-1 md:w-60">
           <span id="etiqueta-paciente" class="text-sm font-semibold text-titulo">
@@ -27,7 +29,7 @@
           </span>
           <RouterLink
             to="/xestion-pacientes"
-            class="flex h-11 items-center justify-center rounded-md border border-borde bg-white px-3 text-acento underline hover:bg-acento-suave md:h-10"
+            class="campo-vidro flex h-11 items-center justify-center border border-borde bg-white px-4 text-acento underline hover:bg-acento-suave md:h-10"
             aria-labelledby="etiqueta-paciente"
             :title="pacienteStore.dnipac ? `Abrir en Pacientes (${pacienteStore.nomepac} ${pacienteStore.apelpac})` : 'Seleccionar un paciente en Pacientes'"
           >
@@ -53,7 +55,7 @@
           </span>
           <RouterLink
             to="/xestion-doctores"
-            class="flex h-11 items-center justify-center rounded-md border border-borde bg-white px-3 text-acento underline hover:bg-acento-suave md:h-10 text-sm"
+            class="campo-vidro flex h-11 items-center justify-center border border-borde bg-white px-4 text-acento underline hover:bg-acento-suave md:h-10 text-sm"
             aria-labelledby="etiqueta-doctor"
             :title="doctorStore._id ? `Abrir en Doctores (${doctorStore.nomedoc} ${doctorStore.apeldoc})` : 'Seleccionar un doctor en Doctores'"
           >
@@ -100,14 +102,16 @@
         </CampoFormulario>
       </div>
       <!-- fila 3: diagnóstico e tratamento (texto longo). No móbil un debaixo do outro; desde md lado a lado.
-           Os textarea levan as súas propias clases: as de CampoFormulario teñen altura fixa e un textarea ten que crecer -->
+           Os textarea levan as súas propias clases: as de CampoFormulario teñen altura fixa e un textarea ten que crecer.
+           campo-vidro dálles a sombra de campo afundido; rounded-2xl! (con "!" para gañar á píldora de campo-vidro):
+           esquinas redondeadas pero non de píldora, que nun cadro alto quedaría raro -->
       <div class="flex flex-col gap-4 md:flex-row">
         <CampoFormulario id="diagnostico" etiqueta="Diagnóstico" class="md:flex-1">
           <textarea
             id="diagnostico"
             v-model="novaCita.diagnostico"
             rows="3"
-            class="w-full resize-y rounded-md border border-borde bg-white px-3 py-2 text-base focus:border-acento focus:ring-3 focus:ring-acento-claro focus:outline-none"
+            class="campo-vidro w-full resize-y rounded-2xl! border border-borde bg-white px-4 py-2 text-base focus:border-acento focus:ring-3 focus:ring-acento-claro focus:outline-none"
           ></textarea>
         </CampoFormulario>
         <CampoFormulario id="tratamiento" etiqueta="Tratamiento" class="md:flex-1">
@@ -115,7 +119,7 @@
             id="tratamiento"
             v-model="novaCita.tratamiento"
             rows="3"
-            class="w-full resize-y rounded-md border border-borde bg-white px-3 py-2 text-base focus:border-acento focus:ring-3 focus:ring-acento-claro focus:outline-none"
+            class="campo-vidro w-full resize-y rounded-2xl! border border-borde bg-white px-4 py-2 text-base focus:border-acento focus:ring-3 focus:ring-acento-claro focus:outline-none"
           ></textarea>
         </CampoFormulario>
       </div>
@@ -142,7 +146,7 @@
             </BotonAccion>
             <span
               v-if="motivoNonGardar"
-              class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-md bg-titulo px-3 py-2 text-sm whitespace-nowrap text-white pointer-fine:group-hover:block"
+              class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-xl bg-titulo px-3 py-2 text-sm whitespace-nowrap text-white pointer-fine:group-hover:block"
               aria-hidden="true"
             >
               {{ motivoNonGardar }}
@@ -173,8 +177,9 @@
 
     <TituloSeccion><ClipboardList class="size-5" aria-hidden="true" /> Listaxe de citas</TituloSeccion>
 
-    <!-- opcións da lista: ordenar, todas as citas e borradas (no móbil, se non caben, unha debaixo da outra) -->
-    <div class="mb-2 flex flex-wrap justify-between gap-2">
+    <!-- opcións da lista: ordenar, todas as citas e borradas (no móbil, se non caben, unha debaixo da outra).
+         As tres xuntas nunha barra crema (pilula), para que se lean sobre o vidro -->
+    <div class="pilula mb-4 flex flex-wrap justify-between gap-2 px-4 py-2">
       <label class="flex items-center gap-2 text-sm"><input v-model="ordenarPorData" type="checkbox" /> Ordenar por data</label>
       <!-- marcado: a lista mostra todas as citas do sistema (todos os pacientes e doctores) -->
       <label class="flex items-center gap-2 text-sm"><input v-model="mostrarTodas" type="checkbox" /> Mostrar todas as citas</label>
@@ -182,21 +187,22 @@
     </div>
 
     <!-- sen "todas" e sen paciente seleccionado non hai lista que mostrar -->
-    <p v-if="!mostrarTodas && !pacienteStore.dnipac" class="text-sm italic">
+    <p v-if="!mostrarTodas && !pacienteStore.dnipac" class="pilula w-fit px-4 py-2 text-sm italic">
       Selecciona un paciente na páxina de Pacientes (✏️ ou 🔍) para ver as súas citas, ou marca "Mostrar todas as citas".
     </p>
     <template v-else>
-      <!-- de quen son as citas: centrado e máis grande -->
-      <p v-if="mostrarTodas" class="mb-4 text-center text-lg font-semibold text-titulo">Todas as citas</p>
-      <p v-else class="mb-4 text-center text-lg font-semibold text-titulo">
+      <!-- de quen son as citas: centrado e máis grande, nunha píldora crema -->
+      <p v-if="mostrarTodas" class="pilula mx-auto mb-4 w-fit px-5 py-2 text-center text-lg font-semibold text-titulo">Todas as citas</p>
+      <p v-else class="pilula mx-auto mb-4 w-fit px-5 py-2 text-center text-lg font-semibold text-titulo">
         Citas de
         <!-- só o nome destacado -->
-        <span class="rounded-md bg-banda px-2 py-0.5">{{ pacienteStore.nomepac }} {{ pacienteStore.apelpac }}</span>
+        <span class="rounded-full bg-banda px-3 py-0.5">{{ pacienteStore.nomepac }} {{ pacienteStore.apelpac }}</span>
         ({{ pacienteStore.dnipac }})
       </p>
 
-      <!-- no móbil a táboa desprázase en horizontal dentro do seu contedor (non a páxina enteira) -->
-      <div v-if="citasLista.length > 0" class="overflow-x-auto">
+      <!-- no móbil a táboa desprázase en horizontal dentro do seu contedor (non a páxina enteira).
+           O contedor é unha píldora crema; a táboa mantén a grella completa (guía de estilo) -->
+      <div v-if="citasLista.length > 0" class="pilula overflow-x-auto p-2">
         <table class="w-full border-collapse text-sm">
           <caption class="sr-only">{{ mostrarTodas ? "Todas as citas" : "Citas do paciente" }}</caption>
           <thead class="bg-acento-suave text-titulo">
@@ -222,7 +228,8 @@
               <td class="border border-acento-claro p-3">{{ c.tratamiento }}</td>
               <!-- cantidade: á dereita e con cifras do mesmo ancho -->
               <td class="border border-acento-claro p-3 text-right tabular-nums">{{ formatearTarifa(c.tarifa) }}</td>
-              <td class="border border-acento-claro p-3">
+              <!-- p-1.5: a metade de marxe ca as outras celas, para que o botón non faga as filas tan altas -->
+              <td class="border border-acento-claro p-1.5">
                 <!-- ✏️ carga a cita no formulario para editala (as citas non se borran: gárdanse sempre, só cambia o estado) -->
                 <div class="flex justify-center">
                   <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="editarCita(c)">
@@ -234,7 +241,7 @@
           </tbody>
         </table>
       </div>
-      <p v-else>{{ mostrarTodas ? "Non hai citas." : "Este paciente aínda non ten citas." }}</p>
+      <p v-else class="pilula w-fit px-4 py-2">{{ mostrarTodas ? "Non hai citas." : "Este paciente aínda non ten citas." }}</p>
     </template>
   </TarxetaPanel>
 </template>
