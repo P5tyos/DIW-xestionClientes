@@ -3,18 +3,19 @@
 <!-- eslint-disable vue/max-attributes-per-line -->
 <template>
   <div class="w-full px-4 py-8 text-left md:px-8 md:py-12">
-    <TarxetaPanel>
+    <!-- variante="vidro": panel de vidro transparente; todo o que leva texto vai dentro en píldoras crema (pilula) -->
+    <TarxetaPanel variante="vidro">
       <TituloSeccion>Axenda do día</TituloSeccion>
 
       <!-- o control do filtro (como o select de Tarifas) -->
-      <!-- data á esquerda, botón PDF á dereita -->
-      <div class="mb-4 flex items-center justify-between gap-2">
+      <!-- data á esquerda, botón PDF á dereita, xuntos nunha barra crema (flex-wrap: se no móbil non caben, o PDF baixa) -->
+      <div class="pilula mb-4 flex flex-wrap items-center justify-between gap-2 px-4 py-2">
         <label class="flex items-center gap-2 text-sm">
           Data:
           <input
             v-model="dataEscollida"
             type="date"
-            class="h-10 rounded-md border border-borde bg-white px-3"
+            class="campo-vidro h-11 border border-borde bg-white px-4 focus:border-acento focus:ring-3 focus:ring-acento-claro focus:outline-none md:h-10"
           />
         </label>
         <BotonAccion
@@ -27,7 +28,10 @@
       </div>
 
       <!-- franxa de días (estilo Ryanair): o escollido no medio, coas súas citas contadas -->
-      <!-- no móbil só se ve o día escollido (os outros levan "hidden md:block"); 5 días dende md -->
+      <!-- no móbil só se ve o día escollido (os outros levan "hidden md:block"); 5 días dende md.
+           Cada día é unha tarxeta de vidro crema (vidro-boton, con efecto ao premer). O escollido leva un marco verde
+           grosso (border-2! border-acento!: o "!" para gañar ao marco branco de vidro-boton), non o xel verde:
+           nunha tarxeta alta a parte de arriba do xel é máis clara e o texto branco non chegaría a 4.5:1 -->
       <div class="mb-6 flex items-center gap-2">
         <BotonAccion
           variante="icona"
@@ -41,12 +45,8 @@
             v-for="d in dias"
             :key="d"
             type="button"
-            class="rounded-md p-2 text-center shadow-md"
-            :class="
-              d === dataEscollida
-                ? 'bg-acento text-white'
-                : 'hidden bg-white text-titulo md:block'
-            "
+            class="vidro-boton rounded-2xl! p-2 text-center text-titulo"
+            :class="d === dataEscollida ? 'border-2! border-acento!' : 'hidden md:block'"
             :aria-pressed="d === dataEscollida"
             @click="dataEscollida = d"
           >
@@ -67,8 +67,8 @@
         </BotonAccion>
       </div>
 
-      <!-- a táboa (como a de citas); se non hai citas, a mensaxe do v-else -->
-      <div v-if="citasDoDia.length > 0" class="overflow-x-auto">
+      <!-- a táboa (como a de citas), nunha píldora crema; se non hai citas, a mensaxe do v-else -->
+      <div v-if="citasDoDia.length > 0" class="pilula overflow-x-auto p-2">
         <table class="w-full border-collapse text-sm">
           <caption class="sr-only">
             Citas do día
@@ -106,7 +106,7 @@
           </tbody>
         </table>
       </div>
-      <p v-else>Non hai citas para este día.</p>
+      <p v-else class="pilula w-fit px-4 py-2">Non hai citas para este día.</p>
     </TarxetaPanel>
   </div>
 </template>
