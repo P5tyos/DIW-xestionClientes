@@ -2,11 +2,13 @@
 <!-- eslint-disable vue/max-attributes-per-line -->
 <template>
   <div class="w-full px-4 py-8 text-left md:px-8 md:py-12">
-    <TarxetaPanel>
+    <!-- variante="vidro": panel de vidro transparente; o que leva texto vai dentro en píldoras crema (pilula) -->
+    <TarxetaPanel variante="vidro">
       <TituloSeccion>Tarifas</TituloSeccion>
-      <label class="mb-4 flex items-center gap-2 text-sm">
+      <!-- filtro por servizo nunha píldora crema; o select coa forma de píldora dos campos (campo-vidro) -->
+      <label class="pilula mb-4 flex w-fit items-center gap-2 px-4 py-2 text-sm">
         Servizo:
-        <select v-model="filtroServizo" class="h-10 rounded-md border border-borde bg-white px-3">
+        <select v-model="filtroServizo" class="campo-vidro h-11 border border-borde bg-white px-4 focus:border-acento focus:ring-3 focus:ring-acento-claro focus:outline-none md:h-10">
           <option value="">Todos</option>
           <option value="Consulta médica">Consulta médica</option>
           <option value="Pediatría">Pediatría</option>
@@ -14,7 +16,8 @@
           <option value="Análises clínicas">Análises clínicas</option>
         </select>
       </label>
-      <div class="overflow-x-auto">
+      <!-- táboa nunha píldora crema; no móbil desprázase en horizontal dentro dela -->
+      <div class="pilula overflow-x-auto p-2">
         <table class="w-full border-collapse text-sm">
           <caption class="sr-only">Tarifas dos servizos</caption>
           <thead class="bg-acento-suave text-titulo">
