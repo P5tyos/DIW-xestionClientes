@@ -51,6 +51,7 @@ hover or load data, so these points were not seen. Tick each one when checked.
 - [ ] 👁 show/hide button: pressed state.
 
 ## SweetAlert popups (step 5)
+All five can be opened without the backend from the **Alertas** box on the hidden page `/maqueta`.
 - [ ] Error popup (e.g. with the backend off): cream panel, green "Aceptar" gel, icon in the palette colours.
 - [ ] Success, info and "Seguro…?" confirmation popups.
 - [ ] Delete popup: red "Eliminar" gel, "Cancelar" focused (Enter cancels).

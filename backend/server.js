@@ -91,6 +91,7 @@ async function iniciaServer() {
         //conncetamos con mongo db
         await mongoose.connect(MONGO_URI);
         console.log("Connectado a MongoDB");
+        await creaAdmin();
         app.listen(PORT, () => {
             console.log(`Servidor funcionando en http://localhost:${PORT}`);
             });

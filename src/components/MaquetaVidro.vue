@@ -2,75 +2,52 @@
 <!-- eslint-disable vue/singleline-html-element-content-newline -->
 <!-- eslint-disable vue/html-self-closing -->
 <template>
-  <!-- MAQUETA DO ESTILO "VIDRO LÍQUIDO" (proba, fase 1). Ruta /maqueta, sen ligazón no menú.
-       Páxina estática: datos de exemplo, sen chamadas á API. Usa as clases @utility do final de style.css
-       e non os compoñentes de comun/, así o resto da app non cambia ata que aprobemos o estilo -->
-  <div class="flex flex-col gap-12 px-2 py-6 md:px-0">
+  <!-- FOLLA DE ESTILO VIVA do vidro líquido. Ruta /maqueta, sen ligazón no menú.
+       Usa os mesmos compoñentes de comun/ e as mesmas clases ca a app, así sempre mostra o aspecto real.
+       Páxina estática: datos de exemplo, sen chamadas á API (as alertas ábrense cos botóns de proba) -->
+  <div class="flex w-full flex-col gap-12 px-4 py-8 md:px-8 md:py-12">
     <header class="pilula mx-auto max-w-3xl px-6 py-4 text-center">
-      <h1 class="text-2xl font-semibold text-titulo md:text-4xl">Maqueta: vidro líquido</h1>
+      <h1 class="text-2xl font-semibold text-titulo md:text-4xl">Folla de estilo: vidro líquido</h1>
       <p class="mt-2 text-sm">
-        Proba de estilo coa paleta verde. Taboleiro 1: unha pantalla real. Taboleiro 2: todos os elementos.
-        Desprázate para ver que o fondo queda fixo.
+        Todos os elementos da app nunha páxina. Taboleiro 1: unha pantalla de xestión. Taboleiro 2: cada elemento por separado.
+        Valores e regras en GUIA-ESTILO.md.
       </p>
     </header>
 
-    <!-- ===================== TABOLEIRO 1: pantalla real ===================== -->
+    <!-- ===================== TABOLEIRO 1: pantalla de xestión ===================== -->
     <section aria-labelledby="taboleiro-1" class="flex flex-col gap-6">
-      <h2 id="taboleiro-1" class="pilula self-center px-5 py-2 text-xl font-semibold text-titulo">1 · Xestión de pacientes</h2>
+      <h2 id="taboleiro-1" class="pilula self-center px-5 py-2 text-xl font-semibold text-titulo">1 · Pantalla de xestión</h2>
 
-      <!-- menú de mostra: a mesma barra de vidro esmerillado ca o menú real -->
-      <nav class="barra-vidro flex flex-wrap items-center justify-between gap-2 border-b-2 border-acento-claro px-6 py-2" aria-label="Menú de mostra">
-        <span class="font-semibold text-titulo">Sanidad Teis</span>
-        <ul class="flex flex-wrap gap-4 text-sm font-semibold">
-          <li><a href="#" class="text-titulo no-underline" @click.prevent>Inicio</a></li>
-          <li><a href="#" class="border-b-4 border-acento text-titulo no-underline" aria-current="page" @click.prevent>Pacientes</a></li>
-          <li><a href="#" class="text-titulo no-underline" @click.prevent>Doctores</a></li>
-          <li><a href="#" class="text-titulo no-underline" @click.prevent>Citas</a></li>
-        </ul>
-      </nav>
+      <TarxetaPanel etiqueta="div" variante="vidro">
+        <TituloSeccion><Users class="size-5" aria-hidden="true" /> Xestión de pacientes</TituloSeccion>
 
-      <div class="panel-vidro flex flex-col gap-6 p-4 md:p-8">
-        <!-- título de sección: píldora en vez da banda verde -->
-        <h3 class="pilula flex items-center justify-center gap-2 py-2 text-xl font-semibold text-titulo">
-          <Users class="size-5" aria-hidden="true" /> Xestión de pacientes
-        </h3>
-
-        <!-- formulario: as etiquetas van sobre branco (píldora grande), non directas sobre o vidro -->
-        <form class="pilula flex flex-col gap-4 p-4 md:p-6" @submit.prevent>
+        <form class="pilula mb-8 flex flex-col gap-4 p-4 md:p-6" @submit.prevent>
           <div class="flex flex-col gap-4 md:flex-row">
-            <div class="flex flex-col gap-1">
-              <label for="m-dni" class="text-sm font-semibold text-titulo">DNI/NIE<span class="ml-0.5 text-perigo" aria-hidden="true">*</span></label>
-              <div class="flex items-center gap-2">
-                <input id="m-dni" value="1234567" :class="[campoErro, 'text-center md:w-36']" aria-invalid="true" aria-describedby="m-dni-erro" />
-                <button type="button" :class="[boton, iconaVidro]" aria-label="Buscar paciente por DNI"><Search class="size-5" aria-hidden="true" /></button>
-                <button type="button" :class="[boton, iconaVidro]" aria-label="Limpar formulario"><BrushCleaning class="size-5" aria-hidden="true" /></button>
-              </div>
-            </div>
-            <div class="flex flex-col gap-1 md:flex-1">
-              <label for="m-apelido" class="text-sm font-semibold text-titulo">Apelido<span class="ml-0.5 text-perigo" aria-hidden="true">*</span></label>
-              <input id="m-apelido" value="Pérez Rial" :class="campo" />
-            </div>
-            <div class="flex flex-col gap-1 md:flex-1">
-              <label for="m-nome" class="text-sm font-semibold text-titulo">Nome<span class="ml-0.5 text-perigo" aria-hidden="true">*</span></label>
-              <input id="m-nome" value="Ana" :class="campo" />
-            </div>
+            <CampoFormulario id="m-dni" etiqueta="DNI/NIE" obrigatorio erro class="md:w-auto" v-slot="{ clases }">
+              <input id="m-dni" value="1234567" :class="[clases, 'text-center md:w-36']" aria-invalid="true" aria-describedby="m-dni-erro" />
+              <BotonAccion variante="icona" class="shrink-0" aria-label="Buscar paciente por DNI"><Search class="size-5" aria-hidden="true" /></BotonAccion>
+              <BotonAccion variante="icona" class="shrink-0" aria-label="Limpar formulario"><BrushCleaning class="size-5" aria-hidden="true" /></BotonAccion>
+            </CampoFormulario>
+            <CampoFormulario id="m-apelido" etiqueta="Apelido" obrigatorio class="md:flex-1" v-slot="{ clases }">
+              <input id="m-apelido" value="Pérez Rial" :class="clases" />
+            </CampoFormulario>
+            <CampoFormulario id="m-nome" etiqueta="Nome" obrigatorio class="md:flex-1" v-slot="{ clases }">
+              <input id="m-nome" value="Ana" :class="clases" />
+            </CampoFormulario>
           </div>
           <div class="flex flex-col gap-4 md:flex-row">
-            <div class="flex flex-col gap-1 md:w-44">
-              <label for="m-data" class="text-sm font-semibold text-titulo">Fecha nacemento</label>
-              <input id="m-data" type="date" value="1990-05-14" :class="[campo, 'text-center']" />
-            </div>
-            <div class="flex flex-col gap-1 md:flex-1">
-              <label for="m-correo" class="text-sm font-semibold text-titulo">Correo</label>
-              <input id="m-correo" type="email" placeholder="usuario@exemplo.com" :class="campo" />
-            </div>
-            <div class="flex flex-col gap-1 md:w-60">
-              <label for="m-provincia" class="text-sm font-semibold text-titulo">Provincia</label>
-              <select id="m-provincia" :class="campo">
+            <CampoFormulario id="m-data" etiqueta="Fecha nacemento" class="md:w-44" v-slot="{ clases }">
+              <input id="m-data" type="date" value="1990-05-14" :class="[clases, 'text-center']" />
+            </CampoFormulario>
+            <CampoFormulario id="m-correo" etiqueta="Correo" class="md:flex-1" v-slot="{ clases }">
+              <input id="m-correo" type="email" placeholder="usuario@exemplo.com" :class="clases" />
+            </CampoFormulario>
+            <CampoFormulario id="m-provincia" etiqueta="Provincia" class="md:w-60" v-slot="{ clases }">
+              <select id="m-provincia" :class="clases">
                 <option>Pontevedra</option>
                 <option>A Coruña</option>
               </select>
-            </div>
+            </CampoFormulario>
           </div>
 
           <div class="flex flex-col items-center gap-4">
@@ -78,86 +55,94 @@
               <input type="checkbox" checked class="mt-1 size-5 shrink-0 accent-acento" />
               <span>Acceptar a <a href="#" class="underline" @click.prevent>Politica de privacidade e confidencialidade.</a></span>
             </label>
-            <div class="w-full max-w-2xl rounded-2xl border-l-4 border-perigo bg-perigo-suave px-4 py-2 text-sm text-perigo">
+            <CaixaErros>
               <p id="m-dni-erro">DNI/NIE non válido. Exemplo: 12345678Z ou X1234567L</p>
+            </CaixaErros>
+            <div class="flex w-full flex-col gap-3 md:w-auto md:flex-row md:items-center md:gap-4">
+              <BotonAccion tipo="submit" class="w-full md:w-27">Gardar</BotonAccion>
+              <BotonAccion variante="secundario" class="w-full md:w-27">Limpiar</BotonAccion>
+              <BotonAccion variante="perigo" class="w-full md:w-27">Eliminar</BotonAccion>
             </div>
           </div>
         </form>
 
-        <!-- botóns sobre o vidro: os xeles non precisan fondo branco -->
-        <div class="flex w-full flex-col gap-3 md:w-auto md:flex-row md:justify-center md:gap-4">
-          <button type="submit" :class="[boton, 'gel-acento w-full md:w-27']">Gardar</button>
-          <button type="button" :class="[boton, 'vidro-boton w-full text-acento md:w-27']">Limpiar</button>
-          <button type="button" :class="[boton, 'gel-perigo w-full md:w-27']">Eliminar</button>
-        </div>
-
-        <h3 class="pilula flex items-center justify-center gap-2 py-2 text-xl font-semibold text-titulo">
+        <TituloSeccion>
           <ClipboardList class="size-5" aria-hidden="true" /> Listaxe de pacientes
-        </h3>
+          <template #accion>
+            <BotonAccion variante="secundario"><Printer class="size-5" aria-hidden="true" /> PDF</BotonAccion>
+          </template>
+        </TituloSeccion>
         <div class="pilula overflow-x-auto p-2">
-          <table class="w-full text-sm">
-            <thead>
+          <table class="w-full border-collapse text-sm">
+            <caption class="sr-only">Pacientes de exemplo</caption>
+            <thead class="bg-acento-suave text-titulo">
               <tr>
-                <th v-for="c in ['DNI', 'Apelido', 'Nome', 'Teléfono', 'Accións']" :key="c" class="border-b-2 border-acento-claro p-3 font-semibold text-titulo">{{ c }}</th>
+                <th v-for="c in ['DNI/NIE', 'Apelido', 'Nome', 'Teléfono', 'Accións']" :key="c" scope="col" class="border border-acento-claro p-3 font-semibold">{{ c }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="p in pacientes" :key="p.dni" class="hover:bg-crema">
-                <td class="border-b border-acento-claro p-3 text-center">{{ p.dni }}</td>
-                <td class="border-b border-acento-claro p-3">{{ p.apelido }}</td>
-                <td class="border-b border-acento-claro p-3">{{ p.nome }}</td>
-                <td class="border-b border-acento-claro p-3 text-center">{{ p.telefono }}</td>
-                <td class="border-b border-acento-claro p-3">
+              <!-- a segunda fila fai de "paciente cargado no formulario" (banda) -->
+              <tr v-for="(p, i) in pacientes" :key="p.dni" :class="i === 1 ? 'bg-banda' : 'bg-white hover:bg-acento-suave'">
+                <td class="border border-acento-claro p-3 text-center">{{ p.dni }}</td>
+                <td class="border border-acento-claro p-3">{{ p.apelido }}</td>
+                <td class="border border-acento-claro p-3">{{ p.nome }}</td>
+                <td class="border border-acento-claro p-3 text-center">{{ p.telefono }}</td>
+                <td class="border border-acento-claro p-1.5">
                   <div class="flex justify-center gap-2">
-                    <button type="button" :class="[boton, iconaVidro]" :aria-label="`Editar ${p.nome}`"><Pencil class="size-5" aria-hidden="true" /></button>
-                    <button type="button" :class="[boton, iconaVidro, 'text-perigo']" :aria-label="`Eliminar ${p.nome}`"><Trash2 class="size-5" aria-hidden="true" /></button>
+                    <BotonAccion variante="icona" :aria-label="`Editar a ${p.nome}`"><Pencil class="size-4" aria-hidden="true" /></BotonAccion>
+                    <BotonAccion variante="icona-perigo" :aria-label="`Eliminar a ${p.nome}`"><Trash2 class="size-4" aria-hidden="true" /></BotonAccion>
                   </div>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-      </div>
-
-      <!-- pé de mostra: tamén barra de vidro -->
-      <footer class="barra-vidro border-t-2 border-acento-claro px-6 py-3 text-center text-sm">
-        © 2026 Sanidad Teis — <a href="#" class="text-titulo underline" @click.prevent>Aviso Legal</a>
-      </footer>
+      </TarxetaPanel>
     </section>
 
-    <!-- ===================== TABOLEIRO 2: todos os elementos ===================== -->
+    <!-- ===================== TABOLEIRO 2: cada elemento ===================== -->
     <section aria-labelledby="taboleiro-2" class="flex flex-col gap-6">
       <h2 id="taboleiro-2" class="pilula self-center px-5 py-2 text-xl font-semibold text-titulo">2 · Todos os elementos</h2>
 
-      <div class="panel-vidro grid gap-6 p-4 md:grid-cols-2 md:p-8">
-        <!-- botóns -->
+      <TarxetaPanel etiqueta="div" variante="vidro" class="grid gap-6 md:grid-cols-2">
+        <!-- botóns (BotonAccion) -->
         <div class="pilula flex flex-col gap-4 p-5">
           <h3 class="font-semibold text-titulo">Botóns</h3>
           <div class="flex flex-wrap items-center gap-4">
-            <button type="button" :class="[boton, 'gel-acento']">Principal</button>
-            <button type="button" :class="[boton, 'vidro-boton text-acento']"><Printer class="size-5" aria-hidden="true" /> Secundario</button>
-            <button type="button" :class="[boton, 'gel-perigo']">Perigo</button>
+            <BotonAccion>Principal</BotonAccion>
+            <BotonAccion variante="secundario"><Printer class="size-5" aria-hidden="true" /> Secundario</BotonAccion>
+            <BotonAccion variante="perigo">Perigo</BotonAccion>
+            <BotonAccion variante="icona" aria-label="Icona"><Search class="size-5" aria-hidden="true" /></BotonAccion>
+            <BotonAccion variante="icona-perigo" aria-label="Icona de borrar"><Trash2 class="size-5" aria-hidden="true" /></BotonAccion>
           </div>
           <div class="flex flex-wrap items-center gap-4">
-            <button type="button" :class="[boton, iconaVidro]" aria-label="Icona"><Search class="size-5" aria-hidden="true" /></button>
-            <button type="button" :class="[boton, iconaVidro, 'text-perigo']" aria-label="Icona de borrar"><Trash2 class="size-5" aria-hidden="true" /></button>
-            <button type="button" disabled :class="[boton, 'gel-acento']">Desactivado</button>
-            <button type="button" disabled :class="[boton, 'vidro-boton']">Desactivado</button>
+            <BotonAccion disabled>Desactivado</BotonAccion>
+            <BotonAccion variante="secundario" disabled>Desactivado</BotonAccion>
+            <BotonAccion variante="perigo" disabled>Desactivado</BotonAccion>
           </div>
-          <p class="text-sm">Preme Tab para ver o contorno de foco.</p>
+          <p class="text-sm">Pasa o rato, mantén premido e preme Tab para ver hover, premido e foco.</p>
         </div>
 
-        <!-- campos -->
+        <!-- campos (CampoFormulario) -->
         <div class="pilula flex flex-col gap-3 p-5">
           <h3 class="font-semibold text-titulo">Campos</h3>
-          <label for="e-normal" class="text-sm font-semibold text-titulo">Normal</label>
-          <input id="e-normal" placeholder="Escribe aquí" :class="campo" />
-          <label for="e-erro" class="text-sm font-semibold text-titulo">Con erro</label>
-          <input id="e-erro" value="61234" :class="campoErro" aria-invalid="true" />
-          <label for="e-desact" class="text-sm font-semibold text-titulo">Desactivado</label>
-          <input id="e-desact" value="64f1c2a9e7" disabled :class="[campo, 'text-center']" />
-          <label for="e-texto" class="text-sm font-semibold text-titulo">Área de texto</label>
-          <textarea id="e-texto" rows="3" :class="[campo, 'h-auto! rounded-2xl! py-2']">Diagnóstico de exemplo</textarea>
+          <CampoFormulario id="e-normal" etiqueta="Normal" v-slot="{ clases }">
+            <input id="e-normal" placeholder="Escribe aquí" :class="clases" />
+          </CampoFormulario>
+          <CampoFormulario id="e-erro" etiqueta="Con erro" obrigatorio erro v-slot="{ clases }">
+            <input id="e-erro" value="61234" :class="clases" aria-invalid="true" />
+          </CampoFormulario>
+          <CampoFormulario id="e-desact" etiqueta="Desactivado" v-slot="{ clases }">
+            <input id="e-desact" value="64f1c2a9e7" disabled :class="[clases, 'text-center']" />
+          </CampoFormulario>
+          <!-- textarea: as súas propias clases, coma en Citas -->
+          <CampoFormulario id="e-texto" etiqueta="Área de texto">
+            <textarea
+              id="e-texto"
+              rows="3"
+              class="campo-vidro w-full resize-y rounded-2xl! border border-borde bg-white px-4 py-2 text-base focus:border-acento focus:ring-3 focus:ring-acento-claro focus:outline-none"
+            >Diagnóstico de exemplo</textarea>
+          </CampoFormulario>
         </div>
 
         <!-- caixas de selección, radios e interruptor -->
@@ -169,7 +154,7 @@
             <label class="flex items-center gap-2"><input type="radio" name="e-colex" checked class="size-5 accent-acento" /> Si</label>
             <label class="flex items-center gap-2"><input type="radio" name="e-colex" class="size-5 accent-acento" /> Non</label>
           </fieldset>
-          <!-- interruptor (futuro): un botón con role="switch" -->
+          <!-- interruptor (para máis adiante): un botón con role="switch" -->
           <button
             type="button"
             role="switch"
@@ -177,16 +162,16 @@
             class="flex items-center gap-3 self-start rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco"
             @click="interruptor = !interruptor"
           >
-            <span class="flex h-7 w-12 items-center rounded-full p-1 transition-colors" :class="interruptor ? 'gel-acento' : 'vidro-boton'">
+            <span class="flex h-7 w-12 items-center rounded-full p-1" :class="interruptor ? 'gel-acento' : 'vidro-boton'">
               <span class="size-5 rounded-full bg-white shadow-md transition-transform" :class="interruptor ? 'translate-x-5' : ''"></span>
             </span>
             Lembrar a sesión
           </button>
         </div>
 
-        <!-- lapelas e chips (futuro) -->
+        <!-- lapelas, chips e tarxeta escollida -->
         <div class="pilula flex flex-col gap-4 p-5">
-          <h3 class="font-semibold text-titulo">Lapelas e chips</h3>
+          <h3 class="font-semibold text-titulo">Lapelas, chips e escollido</h3>
           <div role="tablist" aria-label="Exemplo de lapelas" class="vidro-boton flex self-start p-1">
             <button
               v-for="l in lapelas"
@@ -204,26 +189,36 @@
           <div class="flex flex-wrap gap-2">
             <span v-for="c in ['Cardioloxía', 'Pediatría', 'Dermatoloxía']" :key="c" class="vidro-boton px-3 py-1 text-sm text-titulo">{{ c }}</span>
           </div>
+          <!-- tarxetas altas coma os días da Axenda: a escollida cun marco verde grosso (non o xel) -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="vidro-boton rounded-2xl! p-2 text-center text-titulo">
+              <span class="block font-semibold">30/11</span><span class="block text-sm">2 citas</span>
+            </button>
+            <button type="button" aria-pressed="true" class="vidro-boton rounded-2xl! border-2! border-acento! p-2 text-center text-titulo">
+              <span class="block font-semibold">01/12</span><span class="block text-sm">Escollido</span>
+            </button>
+          </div>
         </div>
 
-        <!-- insignias de estado da cita -->
+        <!-- estado da cita e axuda de Gardar -->
         <div class="pilula flex flex-col gap-4 p-5">
-          <h3 class="font-semibold text-titulo">Estado da cita</h3>
+          <h3 class="font-semibold text-titulo">Estado da cita e axuda</h3>
           <div class="flex flex-wrap gap-2 text-sm font-semibold">
             <span class="rounded-full border border-borde bg-white px-3 py-1">Pendente</span>
             <span class="rounded-full bg-acento-suave px-3 py-1 text-titulo ring-1 ring-acento-claro">Realizada</span>
             <span class="rounded-full bg-perigo-suave px-3 py-1 text-perigo">Cancelada</span>
             <span class="rounded-full bg-desactivado px-3 py-1 text-texto-desactivado">Borrada</span>
           </div>
-          <!-- axuda de Gardar (o tooltip, aquí sempre visible para velo) -->
+          <!-- tooltip de Gardar (aquí sempre visible para velo) -->
           <span class="self-start rounded-xl bg-titulo px-3 py-2 text-sm text-white">Para gardar falta: DNI, Teléfono</span>
         </div>
 
-        <!-- aviso, baleiro e cargando -->
+        <!-- avisos e estados baleiro / cargando -->
         <div class="pilula flex flex-col gap-4 p-5">
           <h3 class="font-semibold text-titulo">Avisos e estados</h3>
-          <p class="flex items-center gap-2 rounded-2xl bg-acento-suave px-4 py-2 text-sm text-titulo">
-            <Info class="size-5 shrink-0" aria-hidden="true" /> Selecciona un paciente para ver as súas citas.
+          <p class="flex items-center gap-2 rounded-2xl border border-acento bg-acento-suave px-4 py-2 text-sm">
+            <Info class="size-5 shrink-0 text-titulo" aria-hidden="true" />
+            <span><strong class="font-semibold text-titulo">Importante:</strong> aviso destacado, coma en Política.</span>
           </p>
           <p class="flex items-center gap-2 text-sm"><Inbox class="size-5 text-acento" aria-hidden="true" /> Non hai citas para este día.</p>
           <p class="flex items-center gap-2 text-sm" role="status">
@@ -231,22 +226,34 @@
           </p>
         </div>
 
-        <!-- tarxeta de servizo (Servicios médicos) -->
-        <article class="pilula overflow-hidden">
-          <img src="/img/servizos/presencial.webp" alt="" class="h-40 w-full object-cover" />
-          <div class="p-5">
-            <h3 class="text-2xl font-semibold text-titulo">Consulta presencial</h3>
-            <p class="mt-1 text-sm">Tarxeta de servizo con foto, coma en Servicios médicos.</p>
+        <!-- alertas: abren as alertas reais de utils/alertas.js -->
+        <div class="pilula flex flex-col gap-4 p-5">
+          <h3 class="font-semibold text-titulo">Alertas (SweetAlert)</h3>
+          <div class="flex flex-wrap gap-3">
+            <BotonAccion variante="secundario" @click="alertaExito('Paciente gardado.')">Éxito</BotonAccion>
+            <BotonAccion variante="secundario" @click="alertaError('Non se puido cargar a lista.')">Erro</BotonAccion>
+            <BotonAccion variante="secundario" @click="alertaInfo('Aínda non está dispoñible.')">Info</BotonAccion>
+            <BotonAccion variante="secundario" @click="alertaConfirmacion('Seguro que queres modificar?')">Pregunta</BotonAccion>
+            <BotonAccion variante="secundario" @click="alertaEliminar('Seguro que queres eliminar?')">Eliminar</BotonAccion>
           </div>
-        </article>
+        </div>
 
-        <!-- tarxeta irisada (como moito 1 por pantalla) -->
+        <!-- tarxeta de servizo (Servicios médicos) -->
+        <button type="button" class="pilula overflow-hidden text-left transition hover:shadow-xl motion-safe:hover:-translate-y-1">
+          <img src="/img/servizos/presencial.webp" alt="" width="600" height="400" class="h-40 w-full object-cover" />
+          <span class="block p-4">
+            <span class="block text-lg font-semibold text-titulo">Consulta médica</span>
+            <span class="block text-sm">Tarxeta de servizo, coma en Servicios médicos</span>
+          </span>
+        </button>
+
+        <!-- tarxeta irisada (aínda sen usar na app; como moito unha por pantalla) -->
         <article class="tarxeta-iris flex flex-col justify-center gap-2 p-6">
           <CalendarDays class="size-8 text-titulo" aria-hidden="true" />
           <h3 class="text-2xl font-semibold text-titulo">Citas de hoxe: 12</h3>
-          <p class="text-titulo">Tarxeta destacada (irisada). Usar como moito unha por pantalla.</p>
+          <p class="text-titulo">Tarxeta destacada (irisada). Como moito unha por pantalla.</p>
         </article>
-      </div>
+      </TarxetaPanel>
     </section>
   </div>
 </template>
@@ -257,6 +264,12 @@ import { ref } from "vue";
 import {
   Users, ClipboardList, Search, BrushCleaning, Pencil, Trash2, Printer, Info, Inbox, LoaderCircle, CalendarDays,
 } from "lucide-vue-next";
+import TarxetaPanel from "./comun/TarxetaPanel.vue";
+import TituloSeccion from "./comun/TituloSeccion.vue";
+import CampoFormulario from "./comun/CampoFormulario.vue";
+import BotonAccion from "./comun/BotonAccion.vue";
+import CaixaErros from "./comun/CaixaErros.vue";
+import { alertaExito, alertaError, alertaInfo, alertaConfirmacion, alertaEliminar } from "../utils/alertas.js";
 
 // estado dos exemplos interactivos
 const interruptor = ref(true);
@@ -269,18 +282,4 @@ const pacientes = [
   { dni: "X1234567L", apelido: "Souto Vilar", nome: "Brais", telefono: "698765432" },
   { dni: "87654321X", apelido: "Iglesias Mato", nome: "Uxía", telefono: "711223344" },
 ];
-
-/* ==================== clases comúns ==================== */
-// botón: 44 px no móbil e 40 px desde md, foco visible (como BotonAccion, sen rounded-md: a forma vén do vidro)
-const boton =
-  "inline-flex h-11 items-center justify-center gap-2 px-5 text-base font-semibold no-underline md:h-10 " +
-  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-foco disabled:cursor-not-allowed";
-// botón de icona redondo de vidro
-const iconaVidro = "vidro-boton size-11 shrink-0 px-0! text-titulo md:size-10";
-// campo: o de CampoFormulario con forma de píldora (campo-vidro) en vez de rounded-md
-const baseCampo =
-  "campo-vidro h-11 w-full min-w-0 border px-4 text-base md:h-10 " +
-  "focus:outline-none disabled:bg-desactivado disabled:text-texto-desactivado";
-const campo = baseCampo + " border-borde bg-white focus:border-acento focus:ring-3 focus:ring-acento-claro";
-const campoErro = baseCampo + " border-perigo bg-perigo-suave ring-2 ring-perigo";
 </script>
