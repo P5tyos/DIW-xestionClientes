@@ -1,9 +1,11 @@
 <template>
-  <!-- rounded-t-none: as esquinas de arriba rectas, para que o panel quede pegado ao menú sen oco; as de abaixo seguen redondeadas -->
-  <TarxetaPanel etiqueta="div" class="w-full rounded-t-none text-left">
+  <!-- rounded-t-none: as esquinas de arriba rectas, para que o panel quede pegado ao menú sen oco; as de abaixo seguen redondeadas.
+       variante="vidro": panel de vidro transparente; todo o que leva texto vai dentro en píldoras crema (pilula) -->
+  <TarxetaPanel etiqueta="div" variante="vidro" class="w-full rounded-t-none text-left">
     <TituloSeccion><Stethoscope class="size-5" aria-hidden="true" /> Xestión de doctores</TituloSeccion>
 
-    <form class="mb-8 flex flex-col gap-4" @submit.prevent="guardarDoctor">
+    <!-- o formulario enteiro nunha píldora crema: as etiquetas e os textos lense ben (non van directos sobre o vidro) -->
+    <form class="pilula mb-8 flex flex-col gap-4 p-4 md:p-6" @submit.prevent="guardarDoctor">
       <!-- validación: o erro aparece ao saír do campo (@blur); mentres hai erro, revalídase con cada tecla (@input)
            e desaparece en canto o valor é correcto. O valor escrito nunca se borra -->
 
@@ -115,7 +117,7 @@
             </BotonAccion>
             <span
               v-if="motivoNonGardar"
-              class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-md bg-titulo px-3 py-2 text-sm whitespace-nowrap text-white pointer-fine:group-hover:block"
+              class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-xl bg-titulo px-3 py-2 text-sm whitespace-nowrap text-white pointer-fine:group-hover:block"
               aria-hidden="true"
             >
               {{ motivoNonGardar }}
@@ -150,11 +152,12 @@
       </template>
     </TituloSeccion>
     <!-- mentres non se edita, o que se escribe no formulario filtra a táboa -->
-    <p v-if="filtroActivo" class="mb-2 text-sm italic">
+    <p v-if="filtroActivo" class="pilula mb-2 w-fit px-4 py-2 text-sm italic">
       Mostrando {{ doctoresFiltrados.length }} de {{ doctores.length }} doctores (filtrados polo formulario)
     </p>
-    <!-- no móbil a táboa desprázase en horizontal dentro do seu contedor (non a páxina enteira) -->
-    <div v-if="doctoresFiltrados.length > 0" class="overflow-x-auto">
+    <!-- no móbil a táboa desprázase en horizontal dentro do seu contedor (non a páxina enteira).
+         O contedor é unha píldora crema; a táboa mantén a grella completa (guía de estilo) -->
+    <div v-if="doctoresFiltrados.length > 0" class="pilula overflow-x-auto p-2">
       <table class="w-full border-collapse text-sm">
         <caption class="sr-only">Listaxe de doctores</caption>
         <thead class="bg-acento-suave text-titulo">
@@ -183,7 +186,8 @@
             <td class="border border-acento-claro p-3">{{ d.coledoc ? "Si" : "Non" }}</td>
             <td class="border border-acento-claro p-3 text-center">{{ d.movildoc }}</td>
             <td class="border border-acento-claro p-3">{{ d.espedoc }}</td>
-            <td class="border border-acento-claro p-3">
+            <!-- p-1.5: a metade de marxe ca as outras celas, para que os botóns non fagan as filas tan altas -->
+            <td class="border border-acento-claro p-1.5">
               <!-- doctores.indexOf(d): a posición na listaxe completa (co filtro, o index da fila non é o mesmo) -->
               <div class="flex justify-center gap-2">
                 <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a ${d.nomedoc} ${d.apeldoc}`" @click="editarDoctor(doctores.indexOf(d))">
@@ -198,8 +202,8 @@
         </tbody>
       </table>
     </div>
-    <p v-else-if="filtroActivo">Ningún doctor coincide co filtro.</p>
-    <p v-else>Non hai doctores cargados.</p>
+    <p v-else-if="filtroActivo" class="pilula w-fit px-4 py-2">Ningún doctor coincide co filtro.</p>
+    <p v-else class="pilula w-fit px-4 py-2">Non hai doctores cargados.</p>
   </TarxetaPanel>
 </template>
 
