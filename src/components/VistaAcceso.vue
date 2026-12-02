@@ -7,10 +7,10 @@
 
     <!-- Entrar envía DNI (ou correo) e contrasinal a /api/auth/login; se son correctos, garda a sesión (authStore) e vai a Inicio -->
     <form class="pilula flex flex-col gap-4 p-4 md:p-6" @submit.prevent="handleLogin">
-      <!-- accédese co DNI/NIE (o mesmo co que se rexistra); centrado, coma todos os DNI.
+      <!-- accédese co DNI/NIE ou co correo (o backend busca nos dous). Aliñado á esquerda, porque pode ser un correo (texto).
            autocomplete: así o navegador e os xestores de contrasinais recoñecen o formulario de acceso -->
-      <CampoFormulario id="dni" etiqueta="DNI/NIE" v-slot="{ clases }">
-        <input id="dni" v-model="dni" type="text" autocomplete="username" required :class="[clases, 'text-center']" />
+      <CampoFormulario id="dni" etiqueta="DNI/NIE ou correo" v-slot="{ clases }">
+        <input id="dni" v-model="dni" type="text" autocomplete="username" required :class="clases" />
       </CampoFormulario>
 
       <CampoFormulario id="contrasinal" etiqueta="Contrasinal" v-slot="{ clases }">

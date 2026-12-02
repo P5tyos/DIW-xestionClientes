@@ -73,7 +73,14 @@ router.put("/:dni", async (req, res) => {
             await Paciente.findOne({ movilpac: req.body.movilpac, dnipac: { $ne: req.params.dni } })) {
             return res.status(409).json({ mensaje: "Ya existe un paciente con este teléfono", campo: "movilpac" });
         }
-        const paciente = await Paciente.findOneAndUpdate({ dnipac: req.params.dni }, req.body, { new: true });
+        // Replace garda o documento enteiro tal como vén (petición do profesor: PUT = substituír o rexistro).
+        // Como arriba borramos dnipac do body, volvémolo poñer co DNI da URL: se non, o paciente quedaría gardado
+        // sen DNI. Así o DNI nin se perde nin se pode cambiar (o da URL gaña sempre)
+        const paciente = await Paciente.findOneAndReplace(
+            { dnipac: req.params.dni },
+            { ...req.body, dnipac: req.params.dni },
+            { new: true }
+        );
         if (!paciente) {
             return res.status(404).json({ mensaje: "Paciente no encontrado" });
         }

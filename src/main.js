@@ -5,4 +5,5 @@ import router from './router'
 
 import { createPinia } from 'pinia'
 	const pinia = createPinia()
-	createApp(App).use(router).use(pinia).mount('#app')
+	// Pinia antes ca o router: o router usa a sesión (authStore) en cada cambio de páxina
+	createApp(App).use(pinia).use(router).mount('#app')

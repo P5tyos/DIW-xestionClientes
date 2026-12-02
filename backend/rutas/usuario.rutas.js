@@ -10,7 +10,12 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
     //registro deusuario post (POST: os datos van no corpo da petición; un GET non leva corpo)
 router.post("/registrar", async (req, res) => {
-    const { dniusu, mailusu, passusu } = req.body;
+    // normalizamos igual que /login busca: DNI en maiúsculas e correo en minúsculas, sen espazos nos extremos.
+    // Se non, un usuario gardado como "12345678z" ou "Ana@Mail.com" nunca podería iniciar sesión.
+    // String(… ?? "") evita un erro se o campo non chega (undefined) ou non é texto
+    const dniusu = String(req.body.dniusu ?? "").trim().toUpperCase();
+    const mailusu = String(req.body.mailusu ?? "").trim().toLowerCase();
+    const { passusu } = req.body; // o contrasinal non se toca: os espazos e as maiúsculas forman parte del
     if (!dniusu || !mailusu || ! passusu) {
         return res.status(400).json({message: "Todos los campos son obligatorios!"})
     }

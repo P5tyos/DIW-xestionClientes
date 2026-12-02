@@ -13,6 +13,8 @@ import TariFas from "../components/TariFas.vue"
 import AxendaDia from "../components/AxendaDia.vue"
 import VistaAcceso from "../components/VistaAcceso.vue"
 import VistaRexistro from "../components/VistaRexistro.vue"
+import { useauthStore } from "../store/authStore.js"
+import { alertaInfo } from "../utils/alertas.js"
 import MaquetaVidro from "../components/MaquetaVidro.vue"
 
 
@@ -36,6 +38,15 @@ const routes = [
 const router = createRouter({
     history: createWebHistory(),
     routes
+});
+
+// en cada cambio de páxina: se o token caducou mentres a app estaba aberta, pechamos a sesión e avisamos
+// (se non, o menú seguiría mostrando "Saír" ata o seguinte F5). Non protexe páxinas: todas seguen abertas
+router.beforeEach(() => {
+    const authStore = useauthStore();
+    if (authStore.comprobarCaducidade()) {
+        alertaInfo("A túa sesión caducou. Volve iniciar sesión.", "Sesión caducada");
+    }
 });
 
 export default router

@@ -8,6 +8,7 @@ export async function registroUsuario(dniusu, mailusu, passusu) {
         return response.data;
     } catch (error) {
         console.error("Error al registrar el usuario:", error);
+        throw error;
     }
 }
 
@@ -18,7 +19,7 @@ export async function loginUsuario({usuario, password}) {
             usuario, 
             password,
         });
-        console.log("Usuario logeado", response.data);
+        console.log("Usuario logeado", response.data.dniusu); //here
         return response.data;
     } catch (error) {
         console.error("Error al inicial sessión:", error);

@@ -36,7 +36,9 @@ router.post("/", async (req, res) => {
 router.put("/:id", async (req, res) => {
     try {
         delete req.body._id; // o _id non se pode cambiar
-        const cita = await Cita.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        // Replace garda a cita enteira tal como vén (petición do profesor; os campos que xa non se usan, coma
+        // observacions, desaparecen). findOneAndReplace co _id: mongoose non ten "findByIdAndReplace"
+        const cita = await Cita.findOneAndReplace({ _id: req.params.id }, req.body, { new: true });
         if (!cita) {
             return res.status(404).json({ mensaje: "Cita no encontrada" });
         }
