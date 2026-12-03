@@ -37,6 +37,19 @@
           </RouterLink>
         </div>
 
+        <!-- 🧹 do paciente: quita só o paciente do formulario, así a lista de abaixo mostra todas as citas do doctor seleccionado.
+             Desactivado mentres se edita unha cita: sen paciente non se podería gardar -->
+        <BotonAccion
+          variante="icona"
+          class="shrink-0 self-end"
+          :disabled="editando"
+          title="Quitar o paciente (ver todas as citas do doctor)"
+          aria-label="Quitar o paciente do formulario"
+          @click="pacienteStore.limpiarPaciente()"
+        >
+          <BrushCleaning class="size-5" aria-hidden="true" />
+        </BotonAccion>
+
         <CampoFormulario id="nome-doctor" etiqueta="Doctor" class="md:flex-1" v-slot="{ clases }">
           <!-- nome do doctor seleccionado (store), antes do seu ID; só se mostra, non se edita -->
           <input
@@ -63,23 +76,37 @@
           </RouterLink>
         </div>
 
-        <!-- 🧹 baleira o formulario e deselecciona paciente e doctor -->
-        <BotonAccion variante="icona" class="shrink-0 self-end" title="Limpar formulario" aria-label="Limpar formulario" @click="limpiarFormCita">
+        <!-- 🧹 do doctor: quita só o doctor do formulario, así a lista mostra as citas do paciente seleccionado.
+             Desactivado mentres se edita unha cita: sen doctor non se podería gardar.
+             (Baleirar todo o formulario faino o botón Limpiar, debaixo) -->
+        <BotonAccion
+          variante="icona"
+          class="shrink-0 self-end"
+          :disabled="editando"
+          title="Quitar o doctor (ver as citas do paciente)"
+          aria-label="Quitar o doctor do formulario"
+          @click="doctorStore.limpiarDoctor()"
+        >
           <BrushCleaning class="size-5" aria-hidden="true" />
         </BotonAccion>
       </div>
 
-      <!-- fila 2: data, hora, motivo e estado -->
+      <!-- fila 2: data, hora, motivo e estado.
+           Data e Hora tamén filtran a lista de abaixo (mentres non se edita): o día escollido e, se hai hora, desde esa hora.
+           Por iso a data non ten "min": pódense escoller días pasados para ver as súas citas. O que non se pode
+           é GARDAR unha cita nova cun día pasado: compróbase ao premer Gardar (erroData) e o erro desaparece
+           en canto se escolle unha data válida -->
       <div class="flex flex-col gap-4 md:flex-row">
-        <CampoFormulario id="data" etiqueta="Data" obrigatorio :erro="dataPasada" class="md:w-44" v-slot="{ clases }">
+        <CampoFormulario id="data" etiqueta="Data" obrigatorio :erro="erroData" class="md:w-44" v-slot="{ clases }">
           <input
             id="data"
             v-model="novaCita.fecha"
             type="date"
             required
-            :min="editando ? undefined : hoxe"
-            :aria-describedby="dataPasada ? 'data-erro' : undefined"
+            :aria-invalid="erroData"
+            :aria-describedby="erroData ? 'data-erro' : undefined"
             :class="[clases, 'text-center']"
+            @input="erroData = erroData && dataPasada"
           />
         </CampoFormulario>
         <CampoFormulario id="hora" etiqueta="Hora" obrigatorio class="md:w-32" v-slot="{ clases }">
@@ -127,7 +154,7 @@
       <!-- botóns, centrados: no móbil un debaixo do outro a todo o ancho; desde md en liña e do mesmo ancho (md:w-27) -->
       <div class="flex flex-col items-center gap-4">
         <!-- erro da data, enriba de Gardar (coma nas outras páxinas) -->
-        <CaixaErros v-if="dataPasada">
+        <CaixaErros v-if="erroData">
           <p id="data-erro" role="alert">
             A data non pode ser anterior a hoxe. Exemplo: {{ formatearData(hoxe) }} ou posterior
           </p>
@@ -186,13 +213,19 @@
       <label class="flex items-center gap-2 text-sm"><input v-model="mostrarBorradas" type="checkbox" /> Mostrar as citas borradas</label>
     </div>
 
-    <!-- sen "todas" e sen paciente seleccionado non hai lista que mostrar -->
-    <p v-if="!mostrarTodas && !pacienteStore.dnipac" class="pilula w-fit px-4 py-2 text-sm italic">
-      Selecciona un paciente na páxina de Pacientes (✏️ ou 🔍) para ver as súas citas, ou marca "Mostrar todas as citas".
+    <!-- sen "todas" e sen paciente nin doctor seleccionado non hai lista que mostrar -->
+    <p v-if="!modoLista" class="pilula w-fit px-4 py-2 text-sm italic">
+      Selecciona un paciente (en Pacientes, ✏️ ou 🔍) ou un doctor (en Doctores, ✏️) para ver as súas citas, ou marca "Mostrar todas as citas".
     </p>
     <template v-else>
       <!-- de quen son as citas: centrado e máis grande, nunha píldora crema -->
-      <p v-if="mostrarTodas" class="pilula mx-auto mb-4 w-fit px-5 py-2 text-center text-lg font-semibold text-titulo">Todas as citas</p>
+      <p v-if="modoLista === 'todas'" class="pilula mx-auto mb-4 w-fit px-5 py-2 text-center text-lg font-semibold text-titulo">Todas as citas</p>
+      <!-- sen paciente pero con doctor: as citas dese doctor -->
+      <p v-else-if="modoLista === 'doctor'" class="pilula mx-auto mb-4 w-fit px-5 py-2 text-center text-lg font-semibold text-titulo">
+        Citas de
+        <span class="rounded-full bg-banda px-3 py-0.5">{{ doctorStore.nomedoc }} {{ doctorStore.apeldoc }}</span>
+        ({{ doctorStore.espedoc }})
+      </p>
       <p v-else class="pilula mx-auto mb-4 w-fit px-5 py-2 text-center text-lg font-semibold text-titulo">
         Citas de
         <!-- só o nome destacado -->
@@ -200,11 +233,17 @@
         ({{ pacienteStore.dnipac }})
       </p>
 
+      <!-- filtro por data (e hora) do formulario: dicimos que a lista está filtrada, coma en Pacientes -->
+      <p v-if="filtroData" class="pilula mb-2 w-fit px-4 py-2 text-sm italic">
+        Mostrando as citas do {{ formatearData(novaCita.fecha) }}{{ novaCita.hora ? ` desde as ${novaCita.hora}` : "" }}
+        (filtradas pola Data{{ novaCita.hora ? " e a Hora" : "" }} do formulario)
+      </p>
+
       <!-- no móbil a táboa desprázase en horizontal dentro do seu contedor (non a páxina enteira).
            O contedor é unha píldora crema; a táboa mantén a grella completa (guía de estilo) -->
       <div v-if="citasLista.length > 0" class="pilula overflow-x-auto p-2">
         <table class="w-full border-collapse text-sm">
-          <caption class="sr-only">{{ mostrarTodas ? "Todas as citas" : "Citas do paciente" }}</caption>
+          <caption class="sr-only">{{ modoLista === "todas" ? "Todas as citas" : modoLista === "doctor" ? "Citas do doctor" : "Citas do paciente" }}</caption>
           <thead class="bg-acento-suave text-titulo">
             <tr>
               <th v-for="cabeceira in cabeceiras" :key="cabeceira" scope="col" class="border border-acento-claro p-3 font-semibold">
@@ -218,7 +257,7 @@
               <td class="border border-acento-claro p-3 text-center">{{ formatearData(c.fecha) }}</td>
               <td class="border border-acento-claro p-3 text-center">{{ c.hora }}</td>
               <!-- DNI do paciente só con "todas as citas" (se non, todas son do paciente do título) -->
-              <td v-if="mostrarTodas" class="border border-acento-claro p-3 text-center">{{ c.pacienteDNI }}</td>
+              <td v-if="modoLista !== 'paciente'" class="border border-acento-claro p-3 text-center">{{ c.pacienteDNI }}</td>
               <!-- doctorId vén "populado" do backend: é o doctor enteiro, non só o _id -->
               <td class="border border-acento-claro p-3">{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</td>
               <td class="border border-acento-claro p-3">{{ c.doctorId?.espedoc }}</td>
@@ -241,7 +280,7 @@
           </tbody>
         </table>
       </div>
-      <p v-else class="pilula w-fit px-4 py-2">{{ mostrarTodas ? "Non hai citas." : "Este paciente aínda non ten citas." }}</p>
+      <p v-else class="pilula w-fit px-4 py-2">{{ filtroData ? "Non hai citas para ese día e hora." : modoLista === "todas" ? "Non hai citas." : modoLista === "doctor" ? "Este doctor aínda non ten citas." : "Este paciente aínda non ten citas." }}</p>
     </template>
   </TarxetaPanel>
 </template>
@@ -264,10 +303,11 @@ import BotonAccion from "./comun/BotonAccion.vue";
 import CaixaErros from "./comun/CaixaErros.vue";
 import { generarXustificante } from "../utils/pdf.js";
 
-// cabeceiras da táboa (así o <th> escríbese unha soa vez); con "todas as citas" engádese a columna do DNI do paciente
+// cabeceiras da táboa (así o <th> escríbese unha soa vez); con "todas as citas" ou coas dun doctor
+// engádese a columna do DNI do paciente (nas dun paciente sobra: todas son súas)
 const cabeceiras = computed(() => [
   "Data", "Hora",
-  ...(mostrarTodas.value ? ["DNI paciente"] : []),
+  ...(modoLista.value !== "paciente" ? ["DNI paciente"] : []),
   "Doctor", "Especialidade", "Motivo", "Estado", "Diagnóstico", "Tratamiento", "Tarifa", "Accións",
 ]);
 
@@ -309,30 +349,55 @@ const novaCita = reactive({
 // data coa que se cargou a cita ao editala (✏️): ao editar pódese deixar a data pasada como estaba
 const dataOrixinal = ref("");
 
+// true cando se premeu Gardar cunha data pasada: marca o campo en vermello e mostra o erro.
+// Desaparece en canto se escolle unha data válida (@input do campo) ou se baleira o formulario
+const erroData = ref(false);
+
 // true se a data escollida é anterior a hoxe e non é a que xa tiña a cita que se está editando
+// (só se comproba ao premer Gardar: mentres tanto pódense escoller días pasados para filtrar a lista)
 const dataPasada = computed(() =>
   novaCita.fecha !== "" &&
   novaCita.fecha < hoxe &&
   !(editando.value && novaCita.fecha === dataOrixinal.value)
 );
 
-// citas da táboa, ordenadas por data e hora: as do paciente seleccionado, ou todas se está marcado "Mostrar todas as citas"
+// que citas mostra a táboa: "todas" (caixa marcada), "paciente" (as do paciente seleccionado),
+// "doctor" (sen paciente, as do doctor seleccionado) ou "" (ningún seleccionado: non hai lista)
+const modoLista = computed(() => {
+  if (mostrarTodas.value) return "todas";
+  if (pacienteStore.dnipac) return "paciente";
+  if (doctorStore._id) return "doctor";
+  return "";
+});
+
+// true se a lista se filtra pola Data (e Hora) do formulario: hai data e non se está editando
+// (ao editar, o formulario ten a data da cita cargada e a lista non debe cambiar)
+const filtroData = computed(() => !editando.value && novaCita.fecha !== "");
+
+// citas da táboa, ordenadas por data e hora, segundo modoLista
+// (doctorId vén "populado": é o doctor enteiro, por iso comparamos o seu _id)
 const citasLista = computed(() =>
   citas.value
-    .filter((c) => mostrarTodas.value || c.pacienteDNI === pacienteStore.dnipac)
+    .filter((c) =>
+      modoLista.value === "todas" ||
+      (modoLista.value === "paciente" && c.pacienteDNI === pacienteStore.dnipac) ||
+      (modoLista.value === "doctor" && c.doctorId?._id === doctorStore._id)
+    )
     // "Ordenar por data" marcado: da máis afastada no futuro á máis antiga; sen marcar: da máis antiga á máis nova
     .sort((a, b) =>
       ordenarPorData.value
         ? (b.fecha + b.hora).localeCompare(a.fecha + a.hora)
         : (a.fecha + a.hora).localeCompare(b.fecha + b.hora)
     )
+    // filtro do formulario: só o día escollido e, se hai hora, desde esa hora ("14:00" → 14:00, 14:30…).
+    // Compárase como texto: vale porque as datas son "AAAA-MM-DD" e as horas "HH:MM"
+    .filter((c) => !filtroData.value || (c.fecha === novaCita.fecha && (!novaCita.hora || c.hora >= novaCita.hora)))
     .filter((c) => mostrarBorradas.value || c.estado !== "borrada")  // filter step 2.2 goes through a list and keeps only the items that pass a test. now incl. the new variable too
 );
 
 // por que non se pode gardar aínda ("" se xa se pode); móstrase como axuda sobre o botón
 const motivoNonGardar = computed(() => {
   if (gardando.value) return "Gardando…";
-  if (dataPasada.value) return "A data non pode ser anterior a hoxe";
   const falta = [];
   if (!pacienteStore.dnipac) falta.push("paciente (selecciónao en Pacientes)");
   if (!doctorStore._id) falta.push("doctor (selecciónao en Doctores)");
@@ -355,6 +420,12 @@ onMounted(async () => {
 async function guardarCita() {
   if (motivoNonGardar.value !== "") {
     return; // (por se se preme Enter cun dato sen cubrir)
+  }
+  // unha cita nova non pode ter unha data pasada (a que se edita pode conservar a súa): marcamos o erro e non gardamos
+  if (dataPasada.value) {
+    erroData.value = true;
+    document.getElementById("data")?.focus();
+    return;
   }
   if (editando.value) {
     // se non se cambiou nada non hai nada que gardar
@@ -430,7 +501,8 @@ async function editarCita(cita) {
   window.scrollTo({ top: 0, behavior: "smooth" }); // sube ao principio da páxina para ver o formulario
 }
 
-// botóns 🧹 e Limpiar: baleira o formulario e deselecciona paciente e doctor (punto 8).
+// botón Limpiar: baleira o formulario e deselecciona paciente e doctor (punto 8).
+// (os dous 🧹 de arriba quitan só o paciente ou só o doctor)
 // Se hai datos sen gardar, pregunta antes
 async function limpiarFormCita() {
   if (!(await confirmarDescartar())) {
@@ -476,6 +548,7 @@ function baleirarCita() {
   editando.value = false;
   copiaOrixinal.value = null;
   dataOrixinal.value = "";
+  erroData.value = false;
 }
 
 // os campos da cita do formulario, sen o _id

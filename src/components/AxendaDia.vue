@@ -93,6 +93,8 @@
               <td class="border border-acento-claro p-3 text-center">
                 {{ c.pacienteDNI }}
               </td>
+              <!-- nome do paciente: a cita só garda o DNI, así que o buscamos na lista de pacientes (nomePaciente) -->
+              <td class="border border-acento-claro p-3">{{ nomePaciente(c.pacienteDNI) }}</td>
               <td class="border border-acento-claro p-3">
                 {{
                   c.doctorId
@@ -114,6 +116,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
 import { getCitas } from "../api/citas.js"; // o mensaxeiro xa existe: non hai nada que facer no backend
+import { getPacientes } from "../api/pacientes.js"; // para poñer o nome do paciente ao lado do seu DNI
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import TituloSeccion from "./comun/TituloSeccion.vue";
 import BotonAccion from "./comun/BotonAccion.vue";
@@ -154,9 +157,10 @@ function nomeDia(data) {
   });
 }
 
-const cabeceiras = ["Hora", "DNI paciente", "Doctor", "Motivo", "Estado"];
+const cabeceiras = ["Hora", "DNI paciente", "Paciente", "Doctor", "Motivo", "Estado"];
 
 const citas = ref([]); // todas as citas (como tarifas en TariFas.vue)
+const nomes = ref({}); // nome de cada paciente polo seu DNI: { "12345678Z": "Ana Pérez Rial", … }
 const dataEscollida = ref(hoxe); // a memoria do filtro: ao entrar, hoxe
 
 // se se borra a data (ou queda a medio escribir), volvemos a hoxe para que a franxa nunca mostre NaN
@@ -167,7 +171,19 @@ watch(dataEscollida, (valor) => {
 // ao abrir a páxina: pedimos as citas (como en TariFas.vue)
 onMounted(async () => {
   citas.value = await getCitas();
+  // os pacientes, para ter o nome de cada DNI. Se fallan, a axenda segue funcionando (só sen nomes)
+  try {
+    const pacientes = await getPacientes();
+    nomes.value = Object.fromEntries(pacientes.map((p) => [p.dnipac, `${p.nomepac} ${p.apelpac}`]));
+  } catch (error) {
+    console.error("Erro ao cargar os pacientes:", error);
+  }
 });
+
+// nome do paciente dun DNI; se xa non existe (ou non se puideron cargar os pacientes), avisámolo
+function nomePaciente(dni) {
+  return nomes.value[dni] ?? "(paciente non atopado)";
+}
 
 // as citas do día escollido, sen as borradas, ordenadas por hora
 const citasDoDia = computed(() =>
@@ -182,10 +198,11 @@ function exportarCitas() {
   const total = citasDoDia.value.length;
   generarPDF(
     `Axenda do día ${diaMes(dataEscollida.value)}`,
-    ["Hora", "DNI paciente", "Doctor", "Motivo", "Estado"],
+    cabeceiras,
     citasDoDia.value.map((c) => [
       c.hora,
       c.pacienteDNI,
+      nomePaciente(c.pacienteDNI),
       c.doctorId
         ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}`
         : "(doctor eliminado)",
