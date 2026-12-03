@@ -4,9 +4,18 @@
   <!-- desde md o pé queda fixo abaixo (sticky bottom-0) e a páxina pasa por debaixo; no móbil vai despois do contido -->
   <footer class="barra-vidro mt-12 border-t-2 border-acento-claro px-4 py-3 text-sm md:sticky md:bottom-0 md:z-20">
     <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+      <!-- Sobre nós (antes no menú), primeira da fila, co mesmo estilo ca Aviso Legal.
+           Páxina actual (router-link-active): en negra, sen o subliñado normal e cunha liña verde debaixo, coma no menú
+           (a liña transparente está sempre, así o texto non salta ao cambiar de páxina) -->
+      <RouterLink
+        to="/sobrenos"
+        class="border-b-2 border-transparent text-titulo underline hover:text-acento [&.router-link-active]:border-acento [&.router-link-active]:font-semibold [&.router-link-active]:no-underline"
+      >
+        Sobre nós
+      </RouterLink>
       <RouterLink
         to="/avisolegal"
-        class="text-titulo underline hover:text-acento"
+        class="border-b-2 border-transparent text-titulo underline hover:text-acento [&.router-link-active]:border-acento [&.router-link-active]:font-semibold [&.router-link-active]:no-underline"
       >
         Aviso Legal
       </RouterLink>

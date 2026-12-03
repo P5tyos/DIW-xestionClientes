@@ -6,7 +6,9 @@
        (o tooltip de Gardar usa z-10). No móbil desprázase coa páxina coma sempre -->
   <!-- estilo vidro líquido: barra crema esmerillada (barra-vidro, style.css) cunha liña verde abaixo, texto verde escuro -->
   <nav class="barra-vidro flex flex-wrap items-center justify-between gap-2 border-b-2 border-acento-claro px-4 py-2 text-titulo md:sticky md:top-0 md:z-20 md:px-8" @keydown.esc="aberto = false">
-    <div class="flex items-center gap-2 font-semibold">
+    <!-- logo e nome: ligazón á páxina de inicio (coma na maioría das webs). O texto "Sanidad Teis" é o nome da ligazón
+         para os lectores de pantalla; min-h-11: 44 px de alto para premela ben no móbil -->
+    <RouterLink to="/" title="Ir ao inicio" class="flex min-h-11 items-center gap-2 font-semibold text-titulo no-underline md:min-h-10">
       <!-- logo: corazón vermello cunha cruz branca (decorativo: o nome xa vai ao lado).
            O seu vermello é o do logo, non unha cor da interface: única excepción á paleta -->
       <svg class="size-7" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -20,7 +22,7 @@
         <rect x="8" y="9.25" width="8" height="2.5" fill="white" />
       </svg>
       Sanidad Teis
-    </div>
+    </RouterLink>
 
     <!-- botón ☰ só no móbil (md:hidden). aria-expanded di aos lectores de pantalla se o menú está aberto.
          Sobre a barra crema xa se ve o contorno de foco normal (foco), sen excepción -->
@@ -100,7 +102,7 @@ const ligazons = [
   { ruta: "/xestion-doctores", texto: "Doctores" },
   { ruta: "/xestion-citas", texto: "Citas" },
   { ruta: "/axenda", texto: "Axenda" },
-  { ruta: "/sobrenos", texto: "Sobre nós" },
+  // "Sobre nós" está no pé de páxina (FooTer.vue), coma Aviso Legal
 ];
 
 // ao cambiar de páxina, o menú do móbil péchase só
