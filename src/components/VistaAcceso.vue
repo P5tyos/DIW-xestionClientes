@@ -107,6 +107,7 @@ async function handleLogin() {
       mailusu: data.mailusu,
       rol: data.rol,
       token: data.token,
+      nome: data.nome, // para o saúdo de Inicio
     });
 
     contrasinal.value = ""; // non deixamos o contrasinal na memoria do formulario

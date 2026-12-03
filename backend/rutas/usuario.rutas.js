@@ -2,6 +2,8 @@ import express from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import Usuario from "../modelos/Usuario.js";
+import Paciente from "../modelos/Paciente.js";
+import Doctor from "../modelos/Doctor.js";
 
 const router = express.Router();
 
@@ -25,10 +27,22 @@ router.post("/registrar", async (req, res) => {
         if (existeUser){
             return res.status(400).json({message: "El usuario ya existe!"})
         } else {
+            // só se pode rexistrar quen xa está dado de alta no centro. O rol sae de onde se atopa:
+            // - o correo é dun doctor (maildoc, sen distinguir maiúsculas) → "doctor" (aínda que o DNI tamén sexa dun paciente)
+            // - se non, o DNI é dun paciente (dnipac) → "paciente"
+            // - se non está en ningunha lista → erro 403 (non se crea a conta)
+            // O nome non se garda no usuario (o modelo non o ten): o login búscao co mesmo DNI ou correo
+            const doctor = await Doctor.findOne({ maildoc: mailusu }).collation({ locale: "es", strength: 2 });
+            const paciente = doctor ? null : await Paciente.findOne({ dnipac: dniusu });
+            if (!doctor && !paciente) {
+                return res.status(403).json({ message: "No se puede registrar: hay que estar dado de alta en el centro." });
+            }
+            const rol = doctor ? "doctor" : "paciente";
+
             const haseadaPassword = await bcrypt.hash(passusu, 10);
-            const nuevoUsuario = new Usuario({dniusu, mailusu, passusu: haseadaPassword});
+            const nuevoUsuario = new Usuario({dniusu, mailusu, passusu: haseadaPassword, rol});
             await nuevoUsuario.save();
-            return res.status(201).json({ message: "Usuario registrado con éxito!"});
+            return res.status(201).json({ message: "Usuario registrado con éxito!", rol });
         }
     } catch (error) {
         console.error("Error al registrar el usuario:", error);
@@ -123,12 +137,29 @@ router.post("/login", async (req, res) => {
     //
     // El cliente podrá utilizar el token para identificarse
     // en futuras peticiones a rutas protegidas.
+    // nome para o saúdo de Inicio: o usuario non garda o nome, así que o buscamos onde está.
+    // Paciente → polo DNI; doctor → polo correo (os doctores non teñen DNI), sen distinguir maiúsculas
+    // (collation strength 2); admin → "Administrador". Se non se atopa, vai baleiro e a páxina saúda sen nome
+    let nome = "";
+    if (usuario.rol === "paciente") {
+      const paciente = await Paciente.findOne({ dnipac: usuario.dniusu });
+      nome = paciente?.nomepac ?? "";
+    } else if (usuario.rol === "doctor") {
+      const doctor = await Doctor.findOne({ maildoc: usuario.mailusu }).collation({ locale: "es", strength: 2 });
+      nome = doctor?.nomedoc ?? "";
+    } else if (usuario.rol === "admin") {
+      // o admin tamén pode ter unha ficha de paciente co seu DNI (para o saúdo co seu nome); se non, "Administrador"
+      const paciente = await Paciente.findOne({ dnipac: usuario.dniusu });
+      nome = paciente?.nomepac ?? "Administrador";
+    }
+
     return res.json({
       message: "Inicio de sesión correcto",
       token,
       dniusu: usuario.dniusu,
       mailusu: usuario.mailusu,
       rol: usuario.rol,
+      nome,
     });
 
   } catch (error) {

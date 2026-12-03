@@ -96,7 +96,8 @@
         <p v-if="nonCoinciden" id="repetir-erro" role="alert">Os dous contrasinais teñen que ser iguais.</p>
       </CaixaErros>
 
-      <BotonAccion tipo="submit" class="w-full">Crear conta</BotonAccion>
+      <!-- rexistrando: bloqueado mentres se espera a resposta do servidor (evita crear dúas veces) -->
+      <BotonAccion tipo="submit" class="w-full" :disabled="rexistrando">{{ rexistrando ? "Creando…" : "Crear conta" }}</BotonAccion>
 
       <!-- volver ao acceso -->
       <p class="text-center text-sm">
@@ -112,13 +113,17 @@
 
 import { Eye, EyeOff, UserPlus } from "lucide-vue-next";
 import { ref } from "vue";
-import { alertaInfo } from "../utils/alertas.js";
+import { useRouter } from "vue-router";
+import { registroUsuario } from "../api/auth.js";
+import { alertaExito, alertaError } from "../utils/alertas.js";
 import BotonAccion from "./comun/BotonAccion.vue";
 import CaixaErros from "./comun/CaixaErros.vue";
 import CampoFormulario from "./comun/CampoFormulario.vue";
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import TituloSeccion from "./comun/TituloSeccion.vue";
 
+const router = useRouter();
+const rexistrando = ref(false);         // true mentres se espera a resposta do servidor
 const dni = ref("");                    // DNI/NIE escrito (é o nome de usuario)
 const correo = ref("");                 // correo escrito (para recuperar o contrasinal)
 const contrasinal = ref("");            // contrasinal escrito
@@ -132,9 +137,10 @@ const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";// letra de control segundo o resto
 
 /// Zona de métodos ou funcións
 
-// botón Crear conta: valida o DNI/NIE, o correo e o contrasinal; o rexistro real aínda non existe, así que só avisa.
-// Valídanse tamén aquí porque, se se preme Enter dentro dun campo, o @blur non se executa
-function rexistrar() {
+// botón Crear conta: valida o DNI/NIE, o correo e o contrasinal e envía a conta ao servidor.
+// Valídanse tamén aquí porque, se se preme Enter dentro dun campo, o @blur non se executa.
+// O servidor decide o rol (doctor polo correo, paciente polo DNI) ou rexeita a quen non está dado de alta
+async function rexistrar() {
   validarDocumento();
   validarCorreo();
   comprobarContrasinal();
@@ -142,7 +148,18 @@ function rexistrar() {
   if (documentoInvalido.value || correoInvalido.value || nonCoinciden.value || contrasinalNonValido.value) {
     return;
   }
-  alertaInfo("O rexistro de usuarios aínda non está dispoñible.");
+  rexistrando.value = true;
+  try {
+    // ollo: tres valores por orde (DNI, correo, contrasinal), non un obxecto coma loginUsuario
+    const data = await registroUsuario(dni.value, correo.value, contrasinal.value);
+    await alertaExito(`Conta creada (${data.rol === "doctor" ? "doctor" : "paciente"}). Xa podes iniciar sesión.`);
+    router.push("/acceso");
+  } catch (err) {
+    // mensaxe do servidor: "non está dado de alta", "o usuario xa existe"…
+    alertaError(err.response?.data?.message || "Non se puido crear a conta.");
+  } finally {
+    rexistrando.value = false;
+  }
 }
 
 

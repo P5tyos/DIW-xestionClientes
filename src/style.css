@@ -44,6 +44,38 @@
       filter: blur(8px);
     }
   }
+
+  /* saúdo de Inicio despois de iniciar sesión (animate-saudo): o panel crece desde o 95 % cun pequeno rebote.
+     Sen filter: o panel é de vidro (backdrop-filter) e un filter estragaríao */
+  --animate-saudo: saudo 650ms cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
+  @keyframes saudo {
+    from {
+      opacity: 0;
+      scale: 0.95;
+    }
+  }
+
+  /* chispas do saúdo (animate-chispa): saen do centro do panel cara a --dx / --dy (postas en cada chispa),
+     a medio camiño escintilan (medran un pouco), xiran e desaparecen. 2,6 s, en tres ondas (atrasos distintos).
+     "both": antes do seu atraso están ocultas e ao rematar quedan ocultas */
+  --animate-chispa: chispa 2600ms cubic-bezier(0.12, 0.75, 0.25, 1) both;
+  @keyframes chispa {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+    }
+    10% {
+      opacity: 1;
+    }
+    45% {
+      opacity: 1;
+      transform: translate(calc(-50% + var(--dx) * 0.75), calc(-50% + var(--dy) * 0.75)) scale(1.35) rotate(calc(var(--xiro) * 0.6));
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.6) rotate(var(--xiro));
+    }
+  }
 }
 
 /* ============================================================
@@ -257,4 +289,10 @@
     color-mix(in oklch, color-mix(in oklch, var(--color-banda) 70%, #9fd8e0) 80%, transparent));
   filter: drop-shadow(10px 12px 16px rgb(27 94 58 / 0.2));
   box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.95), inset 2px 0 1px rgb(255 255 255 / 0.7), inset 0 0 22px 2px rgb(255 255 255 / 0.45);
+}
+
+/* brillo das chispas do saúdo: un halo branco e un bordo verde suave, para que se vexan
+   mesmo as brancas e cremas sobre o fondo claro. (filter na propia chispa, non no panel de vidro) */
+@utility chispa-brillo {
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.95)) drop-shadow(0 0 2px rgb(46 125 92 / 0.7));
 }

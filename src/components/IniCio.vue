@@ -1,5 +1,27 @@
 <template>
   <div class="w-full px-4 py-8 text-left md:px-8 md:py-12">
+    <!-- saúdo despois de iniciar sesión: só a primeira vez que se chega a Inicio tras o login (authStore.saudoPendente).
+         Panel de vidro co texto nunha píldora crema; entra crecendo (animate-saudo) e solta unha explosión de chispas.
+         Con "movemento reducido" aparece sen animación nin chispas. role="status": os lectores de pantalla len o saúdo -->
+    <section v-if="mostrarSaudo && authStore.estaAutenticado" class="panel-vidro relative mx-auto mb-8 max-w-2xl p-3 motion-safe:animate-saudo" role="status">
+      <!-- as chispas (o span de abaixo, absolute) pintan enriba da píldora: voan por riba do nome -->
+      <div class="pilula px-6 py-4 text-center">
+        <p class="text-2xl font-semibold text-titulo">Ola{{ authStore.nome ? `, ${authStore.nome}` : "" }}!</p>
+        <p class="mt-1">Que bo verte de novo en Sanidad Teis.</p>
+      </div>
+      <!-- chispas: decorativas (aria-hidden), saen do centro do panel; cada unha leva o seu destino, xiro, atraso e cor -->
+      <span aria-hidden="true" class="pointer-events-none absolute inset-0 motion-reduce:hidden">
+        <Sparkle
+          v-for="(chispa, i) in chispas"
+          :key="i"
+          class="chispa-brillo absolute top-1/2 left-1/2 animate-chispa"
+          :class="[chispa.tamano, chispa.cor]"
+          fill="currentColor"
+          :style="{ '--dx': chispa.dx, '--dy': chispa.dy, '--xiro': chispa.xiro, animationDelay: chispa.atraso }"
+        />
+      </span>
+    </section>
+
     <!-- vídeo de portada: só imaxe, sen texto enriba; o contido da páxina vai debaixo.
          Ao abrir a páxina entra desenfocado e sube (animate-entrada, en style.css); con movemento reducido aparece sen máis -->
     <figure class="mb-8 motion-safe:animate-entrada">
@@ -90,7 +112,8 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import { Play, Pause } from "lucide-vue-next";
+import { Play, Pause, Sparkle } from "lucide-vue-next";
+import { useauthStore } from "../store/authStore.js";
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import BotonAccion from "./comun/BotonAccion.vue";
 
@@ -112,8 +135,35 @@ const contacto = [
 const video = ref(null);   // o elemento <video> da portada
 const enPausa = ref(true); // empeza parado ata que se arranca (ou non) en onMounted
 
+const authStore = useauthStore(); // sesión: nome do usuario e se hai un saúdo pendente
+const mostrarSaudo = ref(false);  // true = mostrar o panel de saúdo nesta visita
+
+// chispas do saúdo: 48 en tres ondas de 16 (cada onda sae un pouco despois da anterior), repartidas en círculo
+// e máis abertas en horizontal porque o panel é ancho. Distancia, xiro e atraso varían ao chou para que non
+// parezan en fila. Tres tamaños e cores da paleta (decoración); o brillo (chispa-brillo) fai que se vexan todas
+const CORES_CHISPA = ["text-white", "text-acento-medio", "text-crema", "text-banda", "text-foco"];
+const TAMANOS_CHISPA = ["size-5", "size-7", "size-9"];
+const chispas = Array.from({ length: 48 }, (_, i) => {
+  const onda = Math.floor(i / 16); // 0, 1 ou 2
+  const angulo = ((i % 16) / 16) * 2 * Math.PI + onda * 0.2 + Math.random() * 0.3;
+  const distancia = 110 + Math.random() * 170; // px
+  return {
+    dx: `${Math.round(Math.cos(angulo) * distancia * 2.4)}px`,
+    dy: `${Math.round(Math.sin(angulo) * distancia)}px`,
+    xiro: `${Math.round(180 + Math.random() * 360)}deg`,
+    atraso: `${200 + onda * 450 + Math.round(Math.random() * 250)}ms`, // ondas aos ~0,2 s, ~0,65 s e ~1,1 s
+    tamano: TAMANOS_CHISPA[i % 3],
+    cor: CORES_CHISPA[i % CORES_CHISPA.length],
+  };
+});
+
 // ao abrir a páxina: o vídeo só se reproduce se o usuario non pediu "movemento reducido" no seu sistema
 onMounted(() => {
+  // saúdo: só se se acaba de iniciar sesión; consumímolo para que ao volver a Inicio xa non saia
+  if (authStore.saudoPendente) {
+    mostrarSaudo.value = true;
+    authStore.saudoPendente = false;
+  }
   const movementoReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!movementoReducido) {
     reproducir();

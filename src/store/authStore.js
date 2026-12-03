@@ -44,6 +44,10 @@ export const useauthStore = defineStore("auth", {
       mailusu: sesion.mailusu || null,
       rol: sesion.rol || null,
       token: sesion.token || null,
+      nome: sesion.nome || "", // nome para o saúdo (o backend búscao no login)
+      // true xusto despois de iniciar sesión: Inicio mostra o saúdo unha vez e pono a false.
+      // Non se garda no localStorage, así despois de F5 xa non sae
+      saudoPendente: false,
     };
   },
 
@@ -59,15 +63,17 @@ export const useauthStore = defineStore("auth", {
   actions: {
 
     // Guarda los datos del usuario en el estado de Pinia y en localStorage.
-    setAuthData({ dniusu, mailusu, rol, token }) {
+    setAuthData({ dniusu, mailusu, rol, token, nome = "" }) {
       this.dniusu = dniusu;
       this.mailusu = mailusu;
       this.rol = rol;
       this.token = token;
+      this.nome = nome;
+      this.saudoPendente = true;
 
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ dniusu, mailusu, rol, token })
+        JSON.stringify({ dniusu, mailusu, rol, token, nome })
       );
     },
 
@@ -87,6 +93,8 @@ export const useauthStore = defineStore("auth", {
       this.mailusu = null;
       this.rol = null;
       this.token = null;
+      this.nome = "";
+      this.saudoPendente = false;
 
       localStorage.removeItem(STORAGE_KEY);
     },
