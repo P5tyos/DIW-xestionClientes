@@ -119,7 +119,7 @@ import BotonAccion from "./comun/BotonAccion.vue";
 
 // tarxetas de acceso rápido (así o HTML da tarxeta escríbese unha soa vez)
 const tarxetas = [
-  { titulo: "Servicios médicos", texto: "Consultas, pediatría, enfermería, análisis clínicos y recetas.", ruta: "/servicios-medicos", boton: "Ver servicios" },
+  { titulo: "Servicios médicos", texto: "Consultas, pediatría, enfermería, análisis clínicos y especialidades.", ruta: "/servicios-medicos", boton: "Ver servicios" },
   { titulo: "Sobre Nosotros", texto: "Conoce nuestro equipo y nuestra misión.", ruta: "/sobrenos", boton: "Ver más" },
   { titulo: "Aviso Legal", texto: "Información sobre privacidad y condiciones de uso.", ruta: "/avisolegal", boton: "Consultar" },
 ];

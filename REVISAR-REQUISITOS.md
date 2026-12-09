@@ -22,8 +22,8 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
       O profe dixo ata agora que unha cita non se borra porque é unha proba; o requisito REQ-027 di o contrario
 
 ## Contido e datos
-- [x] REQ-004: bloque **Especialidades** en Servicios médicos (6 tarxetas con detalle; os servizos quedan) — 09/12/2026
-- [ ] REQ-004: faltan as **6 fotos** das especialidades en `public/img/especialidades/` (mentres, vese a icona); anotar os créditos
+- [x] REQ-004: as especialidades en Servicios médicos, na mesma grella ca os servizos (5 tarxetas con detalle; Pediatría xa é un servizo) — 09/12/2026
+- [x] REQ-004: as **5 fotos** das especialidades xa están (600×338 .webp); só faltan as ligazóns de Unsplash en `CREDITOS.txt`
 - [x] REQ-005: **Aviso Legal** con texto de demostración (datos ficticios e aviso "Importante") — 09/12/2026
 - [x] REQ-018: o **correo do doctor** é obrigatorio no formulario (o modelo non cambia) — 09/12/2026
 

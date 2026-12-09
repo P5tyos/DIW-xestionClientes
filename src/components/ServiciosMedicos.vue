@@ -13,17 +13,13 @@
           Elige el servicio que necesitas y te contamos en qué consiste.
         </p>
       </section>
-      <!-- dous grupos de tarxetas co mesmo funcionamento: os servizos e (REQ-004) as seis especialidades.
-           Só hai un detalle aberto á vez en toda a páxina (seleccionado), sexa dun grupo ou do outro -->
-      <template v-for="grupo in grupos" :key="grupo.id">
-      <!-- título do grupo nunha píldora (os servizos non levan: xa os presenta o texto de arriba) -->
-      <h2 v-if="grupo.titulo" class="pilula w-fit px-5 py-2 text-2xl font-semibold text-titulo">{{ grupo.titulo }}</h2>
       <!-- step 4.2B  adding ther html that will show the data.
        unha tarxeta (foto + nome) por servizo: 1 por fila no móbil, 3 por fila (2 filas) desde md.
        grid-flow-row-dense: o detalle (ancho completo) vai no código xusto despois da tarxeta premida;
        "dense" fai que as tarxetas seguintes enchan antes o oco da mesma fila, así o detalle queda debaixo da fila -->
+      <!-- unha soa grella: primeiro os servizos e despois (REQ-004) as especialidades (tarxetas) -->
       <div class="grid grid-flow-row-dense grid-cols-1 gap-6 md:grid-cols-3">
-        <template v-for="servizo in grupo.lista" :key="servizo.id">
+        <template v-for="servizo in tarxetas" :key="servizo.id">
           <!-- step 5.2  adding a "button" to show the selected data: depending on the value of "selecionado".
                premer abre o detalle; premer outra vez na mesma tarxeta péchao -->
           <button
@@ -97,7 +93,6 @@
           </TarxetaPanel>
         </template>
       </div>
-      </template>
     </TarxetaPanel>
   </div>
 </template>
@@ -108,16 +103,13 @@ import { servizos, especialidades } from "../data/servizos.js"; //step 4.2 tell 
 import { ref, reactive, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { obtenerTarifas } from "../api/tarifas.js";
 import BotonAccion from "./comun/BotonAccion.vue"; //step 6.1 inport a commun element
-import { X, Check, Eye, Baby, HeartPulse, ScanFace, Bone, Brain, Stethoscope } from "lucide-vue-next";
+import { X, Check, Eye, HeartPulse, ScanFace, Bone, Brain, Stethoscope } from "lucide-vue-next";
 
-// os dous grupos de tarxetas da páxina (REQ-004: as especialidades debaixo dos servizos)
-const grupos = [
-  { id: "servizos", titulo: "", lista: servizos },
-  { id: "especialidades", titulo: "Especialidades", lista: especialidades },
-];
+// todas as tarxetas da páxina nunha lista: os servizos e despois as especialidades (REQ-004)
+const tarxetas = [...servizos, ...especialidades];
 
 // iconas das especialidades polo nome que ten cada unha en servizos.js (a que se ve se falta a foto)
-const iconas = { Eye, Baby, HeartPulse, ScanFace, Bone, Brain };
+const iconas = { Eye, HeartPulse, ScanFace, Bone, Brain };
 
 // ids das tarxetas cuxa foto non cargou (non existe aínda): nelas móstrase a icona
 const senFoto = reactive(new Set());
@@ -156,7 +148,7 @@ onMounted(() => {
     },
     { threshold: 0.2 } // aparece cando se ve polo menos un 20 % da tarxeta
   );
-  [...servizos, ...especialidades].forEach((s) => vixia.observe(document.getElementById(`tarxeta-${s.id}`)));
+  tarxetas.forEach((s) => vixia.observe(document.getElementById(`tarxeta-${s.id}`)));
 });
 
 // ao saír da páxina deixamos de vixiar

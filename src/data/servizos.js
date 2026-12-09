@@ -5,22 +5,14 @@
 
 export const servizos = [
   {
-    id: "presencial",
+    // consulta presencial e online nunha soa tarxeta (antes eran dúas); a foto é a da presencial
+    id: "consulta",
     imaxe: "/img/servizos/presencial.webp", // foto da tarxeta (créditos en public/img/servizos/CREDITOS.txt)
-    tarifas: [1], // ids das súas filas en backend/data/tarifas.json ("A partir de" = o prezo máis baixo; o informe médico, id 3, non conta)
+    tarifas: [1, 2], // ids das súas filas en backend/data/tarifas.json ("A partir de" = o prezo máis baixo; o informe médico, id 3, non conta)
     nome: "Consulta médica",
-    subtitulo: "presencial",
-    descricion: "Visita con tu médico de familia en el centro, con cita previa.",
-    inclue: ["Diagnóstico y tratamiento", "Seguimiento de enfermedades crónicas", "Partes de baja y alta"],
-  },
-  {
-    id: "online",
-    imaxe: "/img/servizos/online.webp",
-    tarifas: [2],
-    nome: "Consulta médica",
-    subtitulo: "online",
-    descricion: "Habla con tu médico por videollamada, sin desplazarte.",
-    inclue: ["Dudas sobre síntomas o tratamientos", "Resultados de pruebas", "Seguimiento tras una consulta"],
+    subtitulo: "presencial / online",
+    descricion: "Visita con tu médico de familia en el centro o habla con él por videollamada, sin desplazarte. Siempre con cita previa.",
+    inclue: ["Diagnóstico y tratamiento", "Seguimiento de enfermedades crónicas", "Resultados de pruebas y partes de baja y alta"],
   },
   {
     id: "pediatria",
@@ -49,19 +41,11 @@ export const servizos = [
     descricion: "Extracciones en el propio centro, de lunes a viernes por la mañana.",
     inclue: ["Análisis de sangre y orina", "Resultados en 48 horas", "Acude en ayunas si te lo indican"],
   },
-  {
-    id: "receta",
-    imaxe: "/img/servizos/receta.webp",
-    tarifas: [11],
-    nome: "Receta",
-    subtitulo: "renovar medicación",
-    descricion: "Renueva tu medicación habitual sin necesidad de una consulta completa.",
-    inclue: ["Receta electrónica", "Revisión anual del tratamiento", "Recogida en tu farmacia"],
-  },
 ];
 
-// REQ-004: as seis especialidades do centro (requisitos oficiais). Mesma forma ca os servizos, así a páxina
-// mostra as tarxetas e o detalle igual. Os servizos de arriba quedan (son un extra noso).
+// REQ-004: as especialidades do centro (requisitos oficiais). Mesma forma ca os servizos, así a páxina
+// mostra as tarxetas e o detalle igual. Pediatría non vai aquí: xa é un dos servizos de arriba, así entre os dous
+// están as seis do requisito (Oftalmoloxía, Pediatría, Cardioloxía, Dermatoloxía, Traumatoloxía, Neuroloxía).
 // imaxe: foto en public/img/especialidades/ (créditos no seu CREDITOS.txt); mentres non estea, a tarxeta mostra a icona.
 // icona: nome da icona de Lucide (ServiciosMedicos.vue tradúceo á icona). tarifas: [] = sen prezo "A partir de"
 export const especialidades = [
@@ -74,16 +58,6 @@ export const especialidades = [
     subtitulo: "vista y salud ocular",
     descricion: "Revisión de la vista y diagnóstico de las enfermedades de los ojos.",
     inclue: ["Revisión de la agudeza visual", "Medición de la tensión ocular", "Control de cataratas y glaucoma"],
-  },
-  {
-    id: "esp-pediatria", // "pediatria" xa o usa o servizo de Pediatría (os id deben ser únicos na páxina)
-    imaxe: "/img/especialidades/pediatria.webp",
-    icona: "Baby",
-    tarifas: [],
-    nome: "Pediatría",
-    subtitulo: "especialista infantil",
-    descricion: "Atención especializada del crecimiento y la salud de bebés, niños y adolescentes.",
-    inclue: ["Revisiones del niño sano", "Calendario de vacunación", "Control del crecimiento y el desarrollo"],
   },
   {
     id: "cardiologia",
