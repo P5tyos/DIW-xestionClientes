@@ -152,7 +152,9 @@ async function rexistrar() {
   try {
     // ollo: tres valores por orde (DNI, correo, contrasinal), non un obxecto coma loginUsuario
     const data = await registroUsuario(dni.value, correo.value, contrasinal.value);
-    await alertaExito(`Conta creada (${data.rol === "doctor" ? "doctor" : "paciente"}). Xa podes iniciar sesión.`);
+    // REQ-010: o rol pode ser doctor, paciente ou baleiro (sen clasificar: non está nas listas do centro)
+    const tipo = data.rol === "doctor" ? "doctor" : data.rol === "paciente" ? "paciente" : "sen clasificar";
+    await alertaExito(`Conta creada (${tipo}). Xa podes iniciar sesión.`);
     router.push("/acceso");
   } catch (err) {
     // mensaxe do servidor: "non está dado de alta", "o usuario xa existe"…

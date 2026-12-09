@@ -8,12 +8,12 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 - [x] REQ-023: estado **Confirmada** nas citas
 - [x] REQ-026: citas ordenadas **da máis recente á máis antiga** por defecto ("Ordenar por data" marcado)
 
-## Rexistro e roles (tocan o modelo Usuario)
-- [ ] REQ-009: DNI **e correo** únicos entre as contas (agora só se mira o DNI); índices `unique` no modelo Usuario
-      (o índice só se crea se non hai duplicados na BD)
-- [ ] REQ-010: se non é doctor nin paciente → gardar o usuario con **rol baleiro** (agora dá erro 403); engadir `""` ao `enum`
-- [ ] REQ-011 / SC-003: o rol da sesión depende de **con que se entra**: DNI de paciente → `paciente`, correo de doctor → `doctor`
-      (agora usa o rol gardado). Unha persoa doctor e paciente entra cos dous roles segundo o identificador
+## Rexistro e roles (feito o 09/12/2026, probado: SC-002, SC-003, SC-004)
+- [x] REQ-009: DNI **e correo** únicos (a ruta responde 409 dicindo cal; índices `unique` no modelo Usuario)
+- [x] REQ-010: quen non é doctor nin paciente gárdase co **rol baleiro** (`""` no `enum`; `rol` xa non é `required`)
+- [x] REQ-011 / SC-003: o rol da sesión depende de **con que se entra** (DNI de paciente → paciente, correo de doctor → doctor);
+      o admin segue sendo admin
+- Na BD do profe: os índices `unique` só se crean se non hai contas co DNI ou o correo repetidos
 
 ## Citas
 - [ ] REQ-027: **eliminar** citas desde a páxina (a ruta `DELETE /api/citas/:id` xa existe; falta o botón)
