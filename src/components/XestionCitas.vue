@@ -195,6 +195,18 @@
           >
             <Printer class="size-5" aria-hidden="true" /> PDF
           </BotonAccion>
+          <!-- REQ-027: Eliminar a cita cargada (✏️). Coma en Pacientes: só aparece editando, e a pregunta "Seguro…?"
+               ten Cancelar marcado, así un clic sen querer non borra nada -->
+          <BotonAccion
+            v-if="editando"
+            variante="perigo"
+            class="w-full md:w-27"
+            title="Eliminar a cita"
+            :disabled="gardando"
+            @click="eliminarCita(citas.find((x) => x._id === novaCita._id))"
+          >
+            Eliminar
+          </BotonAccion>
         </div>
         <!-- texto da axuda debaixo dos botóns: visible por defecto e oculto só cando hai rato (pointer-fine) -->
         <p v-if="motivoNonGardar" id="axuda-gardar" class="text-sm pointer-fine:hidden">{{ motivoNonGardar }}</p>
@@ -270,10 +282,14 @@
               <td class="border border-acento-claro p-3 text-right tabular-nums">{{ formatearTarifa(c.tarifa) }}</td>
               <!-- p-1.5: a metade de marxe ca as outras celas, para que o botón non faga as filas tan altas -->
               <td class="border border-acento-claro p-1.5">
-                <!-- ✏️ carga a cita no formulario para editala (as citas non se borran: gárdanse sempre, só cambia o estado) -->
-                <div class="flex justify-center">
+                <!-- ✏️ carga a cita no formulario para editala; 🗑️ elimínaa (REQ-027, pedindo confirmación).
+                     O estado "Borrada" segue existindo: sirve para marcar unha cita sen borrala de verdade -->
+                <div class="flex justify-center gap-2">
                   <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="editarCita(c)">
                     <Pencil class="size-4" aria-hidden="true" />
+                  </BotonAccion>
+                  <BotonAccion variante="icona-perigo" title="Eliminar" :disabled="gardando" :aria-label="`Eliminar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="eliminarCita(c)">
+                    <Trash2 class="size-4" aria-hidden="true" />
                   </BotonAccion>
                 </div>
               </td>
@@ -291,12 +307,12 @@
 /// Zona de declaracións
 
 import { ref, reactive, computed, onMounted } from "vue";
-import { getCitas, saveCita, modifyCita } from "../api/citas.js";
+import { getCitas, saveCita, modifyCita, deleteCita } from "../api/citas.js";
 import { getPacienteByDni } from "../api/pacientes.js";
 import { usePacienteStore } from "../store/pacienteStore.js";
 import { useDoctorStore } from "../store/doctorStore.js";
-import { alertaExito, alertaError, alertaConfirmacion, alertaInfo } from "../utils/alertas.js";
-import { CalendarDays, ClipboardList, BrushCleaning, Pencil, Printer } from "lucide-vue-next";
+import { alertaExito, alertaError, alertaConfirmacion, alertaInfo, alertaEliminar } from "../utils/alertas.js";
+import { CalendarDays, ClipboardList, BrushCleaning, Pencil, Printer, Trash2 } from "lucide-vue-next";
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import TituloSeccion from "./comun/TituloSeccion.vue";
 import CampoFormulario from "./comun/CampoFormulario.vue";
@@ -512,6 +528,33 @@ async function limpiarFormCita() {
   baleirarCita();
   pacienteStore.limpiarPaciente();
   doctorStore.limpiarDoctor();
+}
+
+// botóns 🗑️ (táboa) e Eliminar (formulario): elimina a cita da BD despois de confirmar (REQ-027).
+// Sen mensaxe de éxito (xa se confirmou e a fila desaparece); se era a cita cargada, baleira o formulario
+// (o paciente e o doctor seguen seleccionados, así a lista non cambia)
+async function eliminarCita(cita) {
+  if (!cita || gardando.value) {
+    return; // xa hai un gardado ou borrado en curso
+  }
+  // alertaEliminar: botón vermello "Eliminar" e Cancelar seleccionado; Swal devolve un obxecto (isConfirmed)
+  const confirmacion = await alertaEliminar(`Seguro que queres eliminar a cita do ${formatearData(cita.fecha)} ás ${cita.hora}?`);
+  if (!confirmacion.isConfirmed) {
+    return;
+  }
+  gardando.value = true;
+  try {
+    await deleteCita(cita._id);
+    citas.value = citas.value.filter((c) => c._id !== cita._id); // quítaa da lista
+    if (editando.value && novaCita._id === cita._id) {
+      baleirarCita(); // se non, Gardar intentaría modificar unha cita que xa non existe
+    }
+  } catch (error) {
+    console.error("Erro ao eliminar a cita:", error);
+    alertaError("Erro ao eliminar a cita. Contacte co administrador do sistema.");
+  } finally {
+    gardando.value = false;
+  }
 }
 
 // botón PDF: xustificante da cita cargada para entregarllo ao paciente (sen tarifa, diagnóstico nin tratamento).

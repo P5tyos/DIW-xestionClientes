@@ -16,8 +16,10 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 - Na BD do profe: os índices `unique` só se crean se non hai contas co DNI ou o correo repetidos
 
 ## Citas
-- [ ] REQ-027: **eliminar** citas desde a páxina (a ruta `DELETE /api/citas/:id` xa existe; falta o botón)
-- [ ] REQ-023: o documento non inclúe o estado **Borrada** → decidir se se quita cando se poida eliminar
+- [x] REQ-027: **eliminar** citas desde a páxina (🗑️ en cada fila e "Eliminar" no formulario, con confirmación) — 09/12/2026
+- O estado **Borrada** queda (é un extra noso: os extras non se quitan)
+- [ ] **Máis adiante:** o borrado de citas só para o **admin** (🗑️ e "Eliminar" visibles só con `authStore.esAdmin`).
+      O profe dixo ata agora que unha cita non se borra porque é unha proba; o requisito REQ-027 di o contrario
 
 ## Contido e datos
 - [ ] REQ-004: Servicios médicos debe mostrar as **6 especialidades** (Oftalmoloxía, Pediatría, Cardioloxía, Dermatoloxía,
