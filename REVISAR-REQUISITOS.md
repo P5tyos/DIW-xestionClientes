@@ -23,12 +23,17 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 
 ## Contido e datos
 - [x] REQ-004: as especialidades en Servicios médicos, na mesma grella ca os servizos (5 tarxetas con detalle; Pediatría xa é un servizo) — 09/12/2026
-- [x] REQ-004: as **5 fotos** das especialidades xa están (600×338 .webp); só faltan as ligazóns de Unsplash en `CREDITOS.txt`
+- [x] REQ-004: as **5 fotos** das especialidades (600×338 .webp; en `CREDITOS.txt` só o autor, sen ligazóns)
 - [x] REQ-005: **Aviso Legal** con texto de demostración (datos ficticios e aviso "Importante") — 09/12/2026
 - [x] REQ-018: o **correo do doctor** é obrigatorio no formulario (o modelo non cambia) — 09/12/2026
 
 ## Preguntar ao profe
-- [ ] Sección 6: os extras que non están na liña base (Tarifas, Axenda, deseño de vidro, saúdo con chispas, `/maqueta`) necesitan a súa aprobación
+- [x] Sección 6: os extras (Tarifas, Axenda, deseño de vidro, saúdo con chispas, `/maqueta`) **aprobados polo profe** (é DIW: a app ten que ser agradable de usar)
 
 ## Lembrar
 - `.env` non vai en Git: en cada ordenador fai falta `JWT_SECRET=...`
+
+## Documentación e probas (09/12/2026)
+- [x] README en castelán: posta en marcha, `.env`, primeira vez cunha BD existente, usuarios de proba e funcionalidades engadidas
+- [x] Persoa de proba **Doctor Paciente** (SC-003): ficha de paciente (DNI 11223344B) e de doutor (doctor.paciente@sanidadteis.com),
+      conta con contrasinal `proba123`; co DNI entra coma paciente e co correo coma doutor (probado)

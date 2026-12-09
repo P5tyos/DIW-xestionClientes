@@ -1,11 +1,12 @@
 Fotos das especialidades (páxina Servicios médicos, REQ-004)
 Licenza Unsplash (uso gratuíto, tamén comercial; non esixe atribución): https://unsplash.com/license
+Só se anotou o autor (as ligazóns non están dispoñibles; a licenza non esixe atribución).
 Ollo: non usar fotos "Unsplash+" (son de pago).
 Recortadas a 16:9 e redimensionadas a 600×338 (coma as dos servizos), convertidas a .webp.
 Mentres falte unha foto, a súa tarxeta mostra a icona da especialidade.
 
-oftalmologia.webp   - Adolfo Félix     - (ligazón da foto en unsplash.com)
-cardiologia.webp    - Jesse Orrico     - (ligazón)
-dermatologia.webp   - Look Studio      - (ligazón)
-traumatologia.webp  - Julien Tromeur   - (ligazón)
-neurologia.webp     - Vitaly Gariev    - (ligazón)
+oftalmologia.webp   - Adolfo Félix
+cardiologia.webp    - Jesse Orrico
+dermatologia.webp   - Look Studio
+traumatologia.webp  - Julien Tromeur
+neurologia.webp     - Vitaly Gariev
