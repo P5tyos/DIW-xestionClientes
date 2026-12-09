@@ -59,3 +59,70 @@ export const servizos = [
     inclue: ["Receta electrónica", "Revisión anual del tratamiento", "Recogida en tu farmacia"],
   },
 ];
+
+// REQ-004: as seis especialidades do centro (requisitos oficiais). Mesma forma ca os servizos, así a páxina
+// mostra as tarxetas e o detalle igual. Os servizos de arriba quedan (son un extra noso).
+// imaxe: foto en public/img/especialidades/ (créditos no seu CREDITOS.txt); mentres non estea, a tarxeta mostra a icona.
+// icona: nome da icona de Lucide (ServiciosMedicos.vue tradúceo á icona). tarifas: [] = sen prezo "A partir de"
+export const especialidades = [
+  {
+    id: "oftalmologia",
+    imaxe: "/img/especialidades/oftalmologia.webp",
+    icona: "Eye",
+    tarifas: [],
+    nome: "Oftalmología",
+    subtitulo: "vista y salud ocular",
+    descricion: "Revisión de la vista y diagnóstico de las enfermedades de los ojos.",
+    inclue: ["Revisión de la agudeza visual", "Medición de la tensión ocular", "Control de cataratas y glaucoma"],
+  },
+  {
+    id: "esp-pediatria", // "pediatria" xa o usa o servizo de Pediatría (os id deben ser únicos na páxina)
+    imaxe: "/img/especialidades/pediatria.webp",
+    icona: "Baby",
+    tarifas: [],
+    nome: "Pediatría",
+    subtitulo: "especialista infantil",
+    descricion: "Atención especializada del crecimiento y la salud de bebés, niños y adolescentes.",
+    inclue: ["Revisiones del niño sano", "Calendario de vacunación", "Control del crecimiento y el desarrollo"],
+  },
+  {
+    id: "cardiologia",
+    imaxe: "/img/especialidades/cardiologia.webp",
+    icona: "HeartPulse",
+    tarifas: [],
+    nome: "Cardiología",
+    subtitulo: "corazón y circulación",
+    descricion: "Estudio y seguimiento de las enfermedades del corazón y de la tensión arterial.",
+    inclue: ["Electrocardiograma", "Control de la tensión arterial", "Seguimiento tras un infarto"],
+  },
+  {
+    id: "dermatologia",
+    imaxe: "/img/especialidades/dermatologia.webp",
+    icona: "ScanFace",
+    tarifas: [],
+    nome: "Dermatología",
+    subtitulo: "piel, pelo y uñas",
+    descricion: "Diagnóstico y tratamiento de los problemas de la piel, el pelo y las uñas.",
+    inclue: ["Revisión de lunares", "Tratamiento del acné y los eccemas", "Consejos de protección solar"],
+  },
+  {
+    id: "traumatologia",
+    imaxe: "/img/especialidades/traumatologia.webp",
+    icona: "Bone",
+    tarifas: [],
+    nome: "Traumatología",
+    subtitulo: "huesos y articulaciones",
+    descricion: "Lesiones y enfermedades de los huesos, los músculos y las articulaciones.",
+    inclue: ["Esguinces y fracturas", "Dolor de espalda y de rodilla", "Valoración de radiografías"],
+  },
+  {
+    id: "neurologia",
+    imaxe: "/img/especialidades/neurologia.webp",
+    icona: "Brain",
+    tarifas: [],
+    nome: "Neurología",
+    subtitulo: "cerebro y sistema nervioso",
+    descricion: "Estudio y tratamiento de las enfermedades del cerebro y del sistema nervioso.",
+    inclue: ["Dolores de cabeza y migrañas", "Mareos y trastornos del equilibrio", "Seguimiento de la epilepsia"],
+  },
+];

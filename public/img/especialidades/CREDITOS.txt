@@ -1,0 +1,12 @@
+Fotos das especialidades (páxina Servicios médicos, REQ-004)
+Licenza Unsplash (uso gratuíto, tamén comercial; non esixe atribución): https://unsplash.com/license
+Ollo: non usar fotos "Unsplash+" (son de pago).
+Redimensionadas a 600 px de ancho (proporción 16:9, 600×338, coma as dos servizos) e convertidas a .webp.
+Mentres falte unha foto, a súa tarxeta mostra a icona da especialidade.
+
+oftalmologia.webp   - (autor)  - (ligazón da foto en unsplash.com)
+pediatria.webp      - (autor)  - (ligazón)
+cardiologia.webp    - (autor)  - (ligazón)
+dermatologia.webp   - (autor)  - (ligazón)
+traumatologia.webp  - (autor)  - (ligazón)
+neurologia.webp     - (autor)  - (ligazón)

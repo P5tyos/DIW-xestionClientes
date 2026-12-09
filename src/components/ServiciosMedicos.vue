@@ -13,12 +13,17 @@
           Elige el servicio que necesitas y te contamos en qué consiste.
         </p>
       </section>
+      <!-- dous grupos de tarxetas co mesmo funcionamento: os servizos e (REQ-004) as seis especialidades.
+           Só hai un detalle aberto á vez en toda a páxina (seleccionado), sexa dun grupo ou do outro -->
+      <template v-for="grupo in grupos" :key="grupo.id">
+      <!-- título do grupo nunha píldora (os servizos non levan: xa os presenta o texto de arriba) -->
+      <h2 v-if="grupo.titulo" class="pilula w-fit px-5 py-2 text-2xl font-semibold text-titulo">{{ grupo.titulo }}</h2>
       <!-- step 4.2B  adding ther html that will show the data.
        unha tarxeta (foto + nome) por servizo: 1 por fila no móbil, 3 por fila (2 filas) desde md.
        grid-flow-row-dense: o detalle (ancho completo) vai no código xusto despois da tarxeta premida;
        "dense" fai que as tarxetas seguintes enchan antes o oco da mesma fila, así o detalle queda debaixo da fila -->
       <div class="grid grid-flow-row-dense grid-cols-1 gap-6 md:grid-cols-3">
-        <template v-for="servizo in servizos" :key="servizo.id">
+        <template v-for="servizo in grupo.lista" :key="servizo.id">
           <!-- step 5.2  adding a "button" to show the selected data: depending on the value of "selecionado".
                premer abre o detalle; premer outra vez na mesma tarxeta péchao -->
           <button
@@ -36,8 +41,21 @@
             :aria-controls="seleccionado?.id === servizo.id ? 'detalle-servizo' : undefined"
             @click="alternarServizo(servizo, $event)"
           >
-            <!-- alt="" porque a foto é decorativa: o nome do servizo xa está no texto do botón -->
-            <img :src="servizo.imaxe" alt="" width="600" height="400" loading="eager" class="h-48 w-full object-cover" />
+            <!-- alt="" porque a foto é decorativa: o nome do servizo xa está no texto do botón.
+                 Se a foto non existe (@error), móstrase no seu sitio a icona da especialidade -->
+            <img
+              v-if="!senFoto.has(servizo.id)"
+              :src="servizo.imaxe"
+              alt=""
+              width="600"
+              height="400"
+              loading="eager"
+              class="h-48 w-full object-cover"
+              @error="senFoto.add(servizo.id)"
+            />
+            <span v-else class="flex h-48 w-full items-center justify-center bg-acento-suave" aria-hidden="true">
+              <component :is="iconas[servizo.icona] ?? Stethoscope" class="size-16 text-acento" />
+            </span>
             <span class="block p-4">
               <span class="block text-lg font-semibold text-titulo">{{ servizo.nome }}</span>
               <span class="block text-sm">{{ servizo.subtitulo }}</span>
@@ -79,17 +97,30 @@
           </TarxetaPanel>
         </template>
       </div>
+      </template>
     </TarxetaPanel>
   </div>
 </template>
 
 <script setup>
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
-import { servizos } from "../data/servizos.js"; //step 4.2 tell this file, where the data lives
+import { servizos, especialidades } from "../data/servizos.js"; //step 4.2 tell this file, where the data lives
 import { ref, reactive, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { obtenerTarifas } from "../api/tarifas.js";
 import BotonAccion from "./comun/BotonAccion.vue"; //step 6.1 inport a commun element
-import { X, Check } from "lucide-vue-next";
+import { X, Check, Eye, Baby, HeartPulse, ScanFace, Bone, Brain, Stethoscope } from "lucide-vue-next";
+
+// os dous grupos de tarxetas da páxina (REQ-004: as especialidades debaixo dos servizos)
+const grupos = [
+  { id: "servizos", titulo: "", lista: servizos },
+  { id: "especialidades", titulo: "Especialidades", lista: especialidades },
+];
+
+// iconas das especialidades polo nome que ten cada unha en servizos.js (a que se ve se falta a foto)
+const iconas = { Eye, Baby, HeartPulse, ScanFace, Bone, Brain };
+
+// ids das tarxetas cuxa foto non cargou (non existe aínda): nelas móstrase a icona
+const senFoto = reactive(new Set());
 
 // step 5.1 : implement a variable that remembers which option is clicked/selected by the user
 // o servizo aberto agora mesmo (null = ningún: ao entrar non hai detalle aberto)
@@ -125,7 +156,7 @@ onMounted(() => {
     },
     { threshold: 0.2 } // aparece cando se ve polo menos un 20 % da tarxeta
   );
-  servizos.forEach((s) => vixia.observe(document.getElementById(`tarxeta-${s.id}`)));
+  [...servizos, ...especialidades].forEach((s) => vixia.observe(document.getElementById(`tarxeta-${s.id}`)));
 });
 
 // ao saír da páxina deixamos de vixiar
