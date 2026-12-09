@@ -19,6 +19,21 @@
       >
         Aviso Legal
       </RouterLink>
+      <!-- REQ-001: navegación tamén a Política de Privacidade e a Rexistro (mesmo estilo).
+           Rexistro só sen sesión iniciada: con sesión non ten sentido crear outra conta -->
+      <RouterLink
+        to="/politica-privacidad"
+        class="border-b-2 border-transparent text-titulo underline hover:text-acento [&.router-link-active]:border-acento [&.router-link-active]:font-semibold [&.router-link-active]:no-underline"
+      >
+        Política de privacidade
+      </RouterLink>
+      <RouterLink
+        v-if="!authStore.estaAutenticado"
+        to="/rexistro"
+        class="border-b-2 border-transparent text-titulo underline hover:text-acento [&.router-link-active]:border-acento [&.router-link-active]:font-semibold [&.router-link-active]:no-underline"
+      >
+        Rexistro
+      </RouterLink>
       <span>© {{ new Date().getFullYear() }} Sanidad Teis — Desenvolvido en Vue 3 por</span>
       <a
         href="https://github.com/P5tyos"
@@ -32,3 +47,9 @@
     </div>
   </footer>
 </template>
+
+<script setup>
+import { useauthStore } from "../store/authStore.js";
+
+const authStore = useauthStore(); // para mostrar Rexistro só sen sesión
+</script>

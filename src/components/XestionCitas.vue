@@ -122,6 +122,7 @@
         <CampoFormulario id="estado" etiqueta="Estado" class="md:w-40" v-slot="{ clases }">
           <select id="estado" v-model="novaCita.estado" :class="clases">
             <option value="pendente">Pendente</option>
+            <option value="confirmada">Confirmada</option> <!-- REQ-023 -->
             <option value="realizada">Realizada</option>
             <option value="cancelada">Cancelada</option>
             <option value="borrada">Borrada</option>  <!-- filter step1 added new option -->
@@ -324,7 +325,7 @@ const gardando = ref(false); // bloquea Gardar mentres se envía a cita
 const editando = ref(false); // true cando hai unha cita cargada (✏️): Gardar modifícaa en vez de crear outra
 // checkbox "Ordenar por data": true = a lista vai da cita máis afastada no futuro á máis antiga, co separador "Hoxe"
 // (o separador "Hoxe" engádese despois)
-const ordenarPorData = ref(false);
+const ordenarPorData = ref(true); // REQ-026: por defecto da máis recente á máis antiga (caixa marcada)
 const mostrarTodas = ref(false); // true = a táboa mostra todas as citas do sistema, non só as do paciente seleccionado
 const mostrarBorradas = ref(false); // filtrar step 2.1 variable for the checkbox =>  true = a táboa tamén mostra as citas borradas 
 

@@ -54,8 +54,9 @@
 
       <!-- fila 2: data de nacemento, correo e teléfono -->
       <div class="flex flex-col gap-4 md:flex-row">
-        <CampoFormulario id="nacemento" etiqueta="Fecha nacemento" class="md:w-44" v-slot="{ clases }">
-          <input id="nacemento" v-model="novoPaciente.nacipac" type="date" autocomplete="bday" :class="[clases, 'text-center']" />
+        <!-- REQ-013: a data de nacemento é obrigatoria (o modelo non cambia; compróbase no formulario, coma os outros) -->
+        <CampoFormulario id="nacemento" etiqueta="Fecha nacemento" obrigatorio class="md:w-44" v-slot="{ clases }">
+          <input id="nacemento" v-model="novoPaciente.nacipac" type="date" required autocomplete="bday" :class="[clases, 'text-center']" />
         </CampoFormulario>
         <CampoFormulario id="correo" etiqueta="Correo" :erro="correoInvalido" class="md:flex-1" v-slot="{ clases }">
           <input
@@ -353,6 +354,7 @@ const motivoNonGardar = computed(() => {
   if (novoPaciente.dnipac.trim() === "") falta.push("DNI/NIE");
   if (novoPaciente.apelpac.trim() === "") falta.push("Apelido");
   if (novoPaciente.nomepac.trim() === "") falta.push("Nome");
+  if (!novoPaciente.nacipac) falta.push("Fecha nacemento"); // REQ-013
   if (novoPaciente.movilpac.trim() === "") falta.push("Teléfono");
   if (!novoPaciente.lopdpac) falta.push("aceptar a política de privacidade");
   // NEW FIELD · STEP 7/8
