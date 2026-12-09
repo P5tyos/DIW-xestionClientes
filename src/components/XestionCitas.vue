@@ -215,36 +215,60 @@
       </div>
     </form>
 
-    <TituloSeccion><ClipboardList class="size-5" aria-hidden="true" /> Listaxe de citas</TituloSeccion>
+    <!-- barra da listaxe (unha soa píldora): á esquerda a icona e de quen son as citas; á dereita o botón
+         "Opcións", que abre un panel coas tres caixas (ordenar, todas, borradas). No móbil o botón baixa á seguinte liña.
+         Esc pecha o panel; un clic fóra tamén (pecharOpcionsFora) -->
+    <div class="pilula mb-4 flex flex-wrap items-center gap-3 px-4 py-2" @keydown.esc="opcionsAbertas = false">
+      <h2 class="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-lg font-semibold text-titulo">
+        <ClipboardList class="size-5 shrink-0" aria-hidden="true" />
+        <template v-if="modoLista === 'todas'">Todas as citas</template>
+        <!-- sen paciente pero con doctor: as citas dese doctor -->
+        <template v-else-if="modoLista === 'doctor'">
+          Citas de
+          <span class="rounded-full bg-banda px-3 py-0.5">{{ doctorStore.nomedoc }} {{ doctorStore.apeldoc }}</span>
+          ({{ doctorStore.espedoc }})
+        </template>
+        <template v-else-if="modoLista === 'paciente'">
+          Citas de
+          <!-- só o nome destacado -->
+          <span class="rounded-full bg-banda px-3 py-0.5">{{ pacienteStore.nomepac }} {{ pacienteStore.apelpac }}</span>
+          ({{ pacienteStore.dnipac }})
+        </template>
+        <template v-else>Ningún paciente nin doctor seleccionado</template>
+      </h2>
 
-    <!-- opcións da lista: ordenar, todas as citas e borradas (no móbil, se non caben, unha debaixo da outra).
-         As tres xuntas nunha barra crema (pilula), para que se lean sobre o vidro -->
-    <div class="pilula mb-4 flex flex-wrap justify-between gap-2 px-4 py-2">
-      <label class="flex items-center gap-2 text-sm"><input v-model="ordenarPorData" type="checkbox" /> Ordenar por data</label>
-      <!-- marcado: a lista mostra todas as citas do sistema (todos os pacientes e doctores) -->
-      <label class="flex items-center gap-2 text-sm"><input v-model="mostrarTodas" type="checkbox" /> Mostrar todas as citas</label>
-      <label class="flex items-center gap-2 text-sm"><input v-model="mostrarBorradas" type="checkbox" /> Mostrar as citas borradas</label>
+      <!-- menú despregable de opcións: un botón (aria-expanded di se está aberto) e un panel con caixas de verificación.
+           Entre parénteses, cantas opcións están marcadas -->
+      <div ref="caixaOpcions" class="relative ml-auto">
+        <BotonAccion
+          variante="secundario"
+          :aria-expanded="opcionsAbertas"
+          aria-controls="opcions-lista"
+          @click="opcionsAbertas = !opcionsAbertas"
+        >
+          <SlidersHorizontal class="size-5" aria-hidden="true" /> Opcións ({{ opcionsActivas }})
+          <ChevronDown class="size-4 transition-transform" :class="opcionsAbertas ? 'rotate-180' : ''" aria-hidden="true" />
+        </BotonAccion>
+        <!-- panel: píldora crema que desenfoca o que ten detrás (vai enriba da táboa); z-10, por debaixo do menú fixo (z-20) -->
+        <fieldset
+          v-show="opcionsAbertas"
+          id="opcions-lista"
+          class="pilula absolute top-full right-0 z-10 mt-2 flex w-72 flex-col gap-3 p-4 backdrop-blur-md"
+        >
+          <legend class="sr-only">Opcións da lista de citas</legend>
+          <label class="flex items-center gap-2 text-sm"><input v-model="ordenarPorData" type="checkbox" class="size-4 shrink-0 accent-acento" /> Ordenar por data (máis recentes primeiro)</label>
+          <!-- marcado: a lista mostra todas as citas do sistema (todos os pacientes e doctores) -->
+          <label class="flex items-center gap-2 text-sm"><input v-model="mostrarTodas" type="checkbox" class="size-4 shrink-0 accent-acento" /> Mostrar todas as citas</label>
+          <label class="flex items-center gap-2 text-sm"><input v-model="mostrarBorradas" type="checkbox" class="size-4 shrink-0 accent-acento" /> Mostrar as citas borradas</label>
+        </fieldset>
+      </div>
     </div>
 
-    <!-- sen "todas" e sen paciente nin doctor seleccionado non hai lista que mostrar -->
+    <!-- sen "todas" e sen paciente nin doctor seleccionado non hai lista que mostrar: como escoller un -->
     <p v-if="!modoLista" class="pilula w-fit px-4 py-2 text-sm italic">
-      Selecciona un paciente (en Pacientes, ✏️ ou 🔍) ou un doctor (en Doctores, ✏️) para ver as súas citas, ou marca "Mostrar todas as citas".
+      Selecciona un paciente (en Pacientes, ✏️ ou 🔍) ou un doctor (en Doctores, ✏️) para ver as súas citas, ou marca "Mostrar todas as citas" en Opcións.
     </p>
     <template v-else>
-      <!-- de quen son as citas: centrado e máis grande, nunha píldora crema -->
-      <p v-if="modoLista === 'todas'" class="pilula mx-auto mb-4 w-fit px-5 py-2 text-center text-lg font-semibold text-titulo">Todas as citas</p>
-      <!-- sen paciente pero con doctor: as citas dese doctor -->
-      <p v-else-if="modoLista === 'doctor'" class="pilula mx-auto mb-4 w-fit px-5 py-2 text-center text-lg font-semibold text-titulo">
-        Citas de
-        <span class="rounded-full bg-banda px-3 py-0.5">{{ doctorStore.nomedoc }} {{ doctorStore.apeldoc }}</span>
-        ({{ doctorStore.espedoc }})
-      </p>
-      <p v-else class="pilula mx-auto mb-4 w-fit px-5 py-2 text-center text-lg font-semibold text-titulo">
-        Citas de
-        <!-- só o nome destacado -->
-        <span class="rounded-full bg-banda px-3 py-0.5">{{ pacienteStore.nomepac }} {{ pacienteStore.apelpac }}</span>
-        ({{ pacienteStore.dnipac }})
-      </p>
 
       <!-- filtro por data (e hora) do formulario: dicimos que a lista está filtrada, coma en Pacientes -->
       <p v-if="filtroData" class="pilula mb-2 w-fit px-4 py-2 text-sm italic">
@@ -306,13 +330,13 @@
 
 /// Zona de declaracións
 
-import { ref, reactive, computed, onMounted } from "vue";
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from "vue";
 import { getCitas, saveCita, modifyCita, deleteCita } from "../api/citas.js";
 import { getPacienteByDni } from "../api/pacientes.js";
 import { usePacienteStore } from "../store/pacienteStore.js";
 import { useDoctorStore } from "../store/doctorStore.js";
 import { alertaExito, alertaError, alertaConfirmacion, alertaInfo, alertaEliminar } from "../utils/alertas.js";
-import { CalendarDays, ClipboardList, BrushCleaning, Pencil, Printer, Trash2 } from "lucide-vue-next";
+import { CalendarDays, ClipboardList, BrushCleaning, Pencil, Printer, Trash2, SlidersHorizontal, ChevronDown } from "lucide-vue-next";
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import TituloSeccion from "./comun/TituloSeccion.vue";
 import CampoFormulario from "./comun/CampoFormulario.vue";
@@ -344,6 +368,12 @@ const editando = ref(false); // true cando hai unha cita cargada (✏️): Garda
 const ordenarPorData = ref(true); // REQ-026: por defecto da máis recente á máis antiga (caixa marcada)
 const mostrarTodas = ref(false); // true = a táboa mostra todas as citas do sistema, non só as do paciente seleccionado
 const mostrarBorradas = ref(false); // filtrar step 2.1 variable for the checkbox =>  true = a táboa tamén mostra as citas borradas 
+
+// menú "Opcións" da lista (as tres caixas de arriba van dentro dun panel despregable)
+const opcionsAbertas = ref(false); // true = o panel está aberto
+const caixaOpcions = ref(null);    // o botón Opcións e o seu panel (para pechalo cun clic fóra)
+// cantas opcións están marcadas (móstrase no botón: "Opcións (1)")
+const opcionsActivas = computed(() => [ordenarPorData.value, mostrarTodas.value, mostrarBorradas.value].filter(Boolean).length);
 
 // campos da cita que se editan no formulario
 const CAMPOS = ["fecha", "hora", "motivo", "estado", "diagnostico", "tratamiento", "tarifa"];
@@ -430,6 +460,15 @@ const motivoNonGardar = computed(() => {
 onMounted(async () => {
   await cargarDatos();
 });
+
+// clic en calquera sitio fóra do botón Opcións e do seu panel: péchao
+function pecharOpcionsFora(evento) {
+  if (opcionsAbertas.value && !caixaOpcions.value?.contains(evento.target)) {
+    opcionsAbertas.value = false;
+  }
+}
+onMounted(() => document.addEventListener("click", pecharOpcionsFora));
+onBeforeUnmount(() => document.removeEventListener("click", pecharOpcionsFora)); // ao saír da páxina deixamos de escoitar
 
 /// Zona de métodos ou funcións
 
