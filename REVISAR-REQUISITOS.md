@@ -25,7 +25,7 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 - [ ] REQ-004: Servicios médicos debe mostrar as **6 especialidades** (Oftalmoloxía, Pediatría, Cardioloxía, Dermatoloxía,
       Traumatoloxía, Neuroloxía); agora mostra outros servizos
 - [ ] REQ-005: **Aviso Legal** está baleiro (só o título)
-- [ ] REQ-018: o **correo do doctor** debería ser obrigatorio (sen correo un doctor non se pode rexistrar)
+- [x] REQ-018: o **correo do doctor** é obrigatorio no formulario (o modelo non cambia) — 09/12/2026
 
 ## Preguntar ao profe
 - [ ] Sección 6: os extras que non están na liña base (Tarifas, Axenda, deseño de vidro, saúdo con chispas, `/maqueta`) necesitan a súa aprobación

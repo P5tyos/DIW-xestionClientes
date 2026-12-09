@@ -8,11 +8,12 @@ const UsuarioSchema = new mongoose.Schema (
         mailusu: { type: String ,required: true, unique: true },
         passusu: { type: String ,required: true, default: "" },
         // REQ-010: quen non é doctor nin paciente gárdase co rol baleiro (""). Sen "required":
-        // mongoose trata un texto baleiro coma "falta o dato" e non deixaría gardalo
+        // mongoose trata un texto baleiro coma "falta o dato" e non deixaría gardalo.
+        // default "" (indicación do profesor): se non se indica o rol, a conta queda sen clasificar
         rol: {
             type: String,
             enum: ["admin", "doctor", "paciente", ""],
-            default: "paciente"
+            default: ""
         }
     },
     {

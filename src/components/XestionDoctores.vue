@@ -47,11 +47,13 @@
             @keydown.tab="cargarSeUnico"
           />
         </CampoFormulario>
-        <CampoFormulario id="correo" etiqueta="Correo" :erro="correoInvalido" class="md:flex-1" v-slot="{ clases }">
+        <!-- REQ-018: o correo do doctor é obrigatorio (con el rexístrase e entra na app; o modelo non cambia) -->
+        <CampoFormulario id="correo" etiqueta="Correo" obrigatorio :erro="correoInvalido" class="md:flex-1" v-slot="{ clases }">
           <input
             id="correo"
             v-model="novoDoctor.maildoc"
             type="email"
+            required
             autocomplete="email"
             :class="clases"
             :aria-invalid="correoInvalido"
@@ -280,6 +282,7 @@ const motivoNonGardar = computed(() => {
   if (novoDoctor.apeldoc.trim() === "") falta.push("Apelido");
   if (novoDoctor.nomedoc.trim() === "") falta.push("Nome");
   if (novoDoctor.movildoc.trim() === "") falta.push("Teléfono");
+  if (novoDoctor.maildoc.trim() === "") falta.push("Correo"); // REQ-018
   if (novoDoctor.espedoc === "") falta.push("Especialidade");
   if (novoDoctor.coledoc === null) falta.push("Colexiado"); // na mesma orde que os campos no formulario
   return falta.length ? "Para gardar falta: " + falta.join(", ") : "";
@@ -539,7 +542,11 @@ async function confirmarDescartar() {
 // O erro quítase cando o correo é correcto ou cando se deixa baleiro (é opcional)
 function validarCorreo() {
   const valor = novoDoctor.maildoc.trim().toLowerCase();
-  correoInvalido.value = valor !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
+  // obrigatorio (REQ-018): baleiro non cambia o erro, coma o teléfono (o "Para gardar falta" xa o pide)
+  if (valor === "") {
+    return;
+  }
+  correoInvalido.value = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
   if (!correoInvalido.value) {
     novoDoctor.maildoc = valor; // se é correcto gardámolo normalizado (en minúsculas e sen espazos)
   }
