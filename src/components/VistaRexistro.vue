@@ -96,6 +96,18 @@
         <p v-if="nonCoinciden" id="repetir-erro" role="alert">Os dous contrasinais teñen que ser iguais.</p>
       </CaixaErros>
 
+      <!-- política de privacidade (indicación do profesor: acéptase ao crear a conta, non na ficha do paciente).
+           required: sen marcala o navegador non deixa enviar o formulario. A ligazón ábrese noutra lapela
+           para non perder o que xa se escribiu -->
+      <label class="flex items-start gap-2 text-sm">
+        <input v-model="aceptaPolitica" type="checkbox" required class="mt-0.5 size-5 shrink-0 accent-acento" />
+        <span>
+          Acepto a
+          <a :href="$router.resolve({ name: 'PoliticaPrivacidad' }).href" target="_blank" rel="noopener noreferrer" class="underline">
+            Política de privacidade e confidencialidade
+          </a>
+        </span>
+      </label>
       <!-- rexistrando: bloqueado mentres se espera a resposta do servidor (evita crear dúas veces) -->
       <BotonAccion tipo="submit" class="w-full" :disabled="rexistrando">{{ rexistrando ? "Creando…" : "Crear conta" }}</BotonAccion>
 
@@ -125,6 +137,7 @@ import TituloSeccion from "./comun/TituloSeccion.vue";
 const router = useRouter();
 const rexistrando = ref(false);         // true mentres se espera a resposta do servidor
 const dni = ref("");                    // DNI/NIE escrito (é o nome de usuario)
+const aceptaPolitica = ref(false);      // casiña "Acepto a Política de privacidade" (lopdusu na conta)
 const correo = ref("");                 // correo escrito (para recuperar o contrasinal)
 const contrasinal = ref("");            // contrasinal escrito
 const repetirContrasinal = ref("");     // o contrasinal escrito outra vez
@@ -150,8 +163,8 @@ async function rexistrar() {
   }
   rexistrando.value = true;
   try {
-    // ollo: tres valores por orde (DNI, correo, contrasinal), non un obxecto coma loginUsuario
-    const data = await registroUsuario(dni.value, correo.value, contrasinal.value);
+    // ollo: catro valores por orde (DNI, correo, contrasinal, política), non un obxecto coma loginUsuario
+    const data = await registroUsuario(dni.value, correo.value, contrasinal.value, aceptaPolitica.value);
     // REQ-010: o rol pode ser doctor, paciente ou baleiro (sen clasificar: non está nas listas do centro)
     const tipo = data.rol === "doctor" ? "doctor" : data.rol === "paciente" ? "paciente" : "sen clasificar";
     await alertaExito(`Conta creada (${tipo}). Xa podes iniciar sesión.`);

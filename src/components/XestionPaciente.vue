@@ -124,18 +124,8 @@
       </div>
       -->
 
-      <!-- política de privacidade, erros e botóns, centrados -->
+      <!-- erros e botóns, centrados (a política de privacidade acéptase agora ao crear a conta, en Rexistro) -->
       <div class="flex flex-col items-center gap-4">
-        <label class="flex items-start gap-2">
-          <input v-model="novoPaciente.lopdpac" type="checkbox" class="mt-1 size-5 shrink-0 accent-acento" />
-          <span>
-            Acceptar a
-            <a :href="$router.resolve({ name: 'PoliticaPrivacidad'}).href" target="_blank" rel="noopener noreferrer" class="underline">
-              Politica de privacidade e confidencialidade.
-            </a>
-          </span>
-        </label>
-
         <!-- mensaxes de erro: xuntas enriba de Gardar, cun exemplo válido.
              Manteñen os id para que o aria-describedby de cada campo siga apuntando á súa mensaxe -->
         <CaixaErros v-if="documentoInvalido || correoInvalido || telefonoIncorrecto">
@@ -320,9 +310,9 @@ const pacienteStore = usePacienteStore();
 const LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE"
 
 // campos do formulario que se comparan para saber se hai cambios sen gardar
-const CAMPOS = ["dnipac", "nomepac", "apelpac", "nacipac", "mailpac", "movilpac", "dirpac", "propac", "munipac", "lopdpac"];
+const CAMPOS = ["dnipac", "nomepac", "apelpac", "nacipac", "mailpac", "movilpac", "dirpac", "propac", "munipac"];
 // NEW FIELD · STEP 4/8 
-// const CAMPOS = ["dnipac", "nomepac", "apelpac", "nacipac", "mailpac", "movilpac", "dirpac", "propac", "munipac", "lopdpac", "alerpac"];
+// const CAMPOS = ["dnipac", "nomepac", "apelpac", "nacipac", "mailpac", "movilpac", "dirpac", "propac", "munipac", "alerpac"];
 // copia dos datos do paciente tal como se cargou (✏️ ou 🔍); null se o formulario é dun paciente novo
 const copiaOrixinal = ref(null);
 
@@ -336,7 +326,6 @@ const novoPaciente = reactive({
   dirpac: "",
   propac: "",
   munipac: "",
-  lopdpac: false,
   // NEW FIELD · STEP 3/8
   // alerpac: "",
 });
@@ -356,14 +345,13 @@ const motivoNonGardar = computed(() => {
   if (novoPaciente.nomepac.trim() === "") falta.push("Nome");
   if (!novoPaciente.nacipac) falta.push("Fecha nacemento"); // REQ-013
   if (novoPaciente.movilpac.trim() === "") falta.push("Teléfono");
-  if (!novoPaciente.lopdpac) falta.push("aceptar a política de privacidade");
   // NEW FIELD · STEP 7/8
   // if (novoPaciente.alerpac.trim() === "") falta.push("Alerxias");
   return falta.length ? "Para gardar falta: " + falta.join(", ") : "";
 });
 
-// campos do formulario que filtran a táboa (todos menos a casiña da política de privacidade)
-const CAMPOS_FILTRO = CAMPOS.filter((campo) => campo !== "lopdpac");
+// campos do formulario que filtran a táboa (agora todos: a casiña da política xa non está aquí)
+const CAMPOS_FILTRO = CAMPOS;
 
 // texto para comparar sen ter en conta maiúsculas nin acentos ("José" → "jose")
 function normalizar(texto) {
@@ -660,13 +648,12 @@ function fotoFormulario() {
 
 // hai datos no formulario que se perderían?
 // - paciente cargado (✏️/🔍): se algo cambiou desde que se cargou
-// - paciente novo: se se escribiu algo (a casiña da política non conta; o DNI tampouco se ignorarDni, para 🔍)
+// - paciente novo: se se escribiu algo (o DNI non conta se ignorarDni, para 🔍)
 function haiCambiosSenGardar(ignorarDni = false) {
   if (copiaOrixinal.value !== null) {
     return fotoFormulario() !== copiaOrixinal.value;
   }
   return CAMPOS.some((campo) =>
-    campo !== "lopdpac" &&
     !(ignorarDni && campo === "dnipac") &&
     String(novoPaciente[campo] ?? "").trim() !== ""
   );

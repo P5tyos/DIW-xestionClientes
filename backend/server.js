@@ -81,6 +81,7 @@ async function creaAdmin() {
             mailusu: "admin@sanidadteis.com",
             passusu: passHash,
             rol: "admin",
+            lopdusu: true, // o modelo Usuario esíxeo (required); sen el o admin non se crearía e o servidor non arrancaría
         });
     }
 }

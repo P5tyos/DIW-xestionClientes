@@ -18,8 +18,13 @@ router.post("/registrar", async (req, res) => {
     const dniusu = String(req.body.dniusu ?? "").trim().toUpperCase();
     const mailusu = String(req.body.mailusu ?? "").trim().toLowerCase();
     const { passusu } = req.body; // o contrasinal non se toca: os espazos e as maiúsculas forman parte del
+    const lopdusu = req.body.lopdusu === true; // aceptou a política de privacidade (só vale true, non "true" nin 1)
     if (!dniusu || !mailusu || ! passusu) {
         return res.status(400).json({message: "Todos los campos son obligatorios!"})
+    }
+    // sen aceptar a política de privacidade non se crea a conta (indicación do profesor)
+    if (!lopdusu) {
+        return res.status(400).json({ message: "Hay que aceptar la política de privacidad para crear la cuenta." });
     }
     
     try {
@@ -39,7 +44,7 @@ router.post("/registrar", async (req, res) => {
             const rol = doctor ? "doctor" : paciente ? "paciente" : "";
 
             const haseadaPassword = await bcrypt.hash(passusu, 10);
-            const nuevoUsuario = new Usuario({dniusu, mailusu, passusu: haseadaPassword, rol});
+            const nuevoUsuario = new Usuario({dniusu, mailusu, passusu: haseadaPassword, rol, lopdusu});
             await nuevoUsuario.save();
             return res.status(201).json({ message: "Usuario registrado con éxito!", rol });
         }

@@ -14,7 +14,9 @@ const UsuarioSchema = new mongoose.Schema (
             type: String,
             enum: ["admin", "doctor", "paciente", ""],
             default: ""
-        }
+        },
+        // política de privacidade aceptada ao crear a conta (indicación do profesor: antes era lopdpac no Paciente)
+        lopdusu: { type: Boolean, required: true },
     },
     {
         collection: "usuarios"

@@ -27,6 +27,12 @@ Al arrancar por primera vez, el servidor crea el usuario administrador si no exi
   db.doctores.updateMany({ rol: { $exists: false } }, { $set: { rol: "doctor" } })
   db.pacientes.updateMany({ rol: { $exists: false } }, { $set: { rol: "paciente" } })
   ```
+- La aceptación de la política de privacidad pasó del paciente (`lopdpac`) a la cuenta de usuario (`lopdusu`).
+  Para ordenar los datos antiguos (opcional, una sola vez):
+  ```js
+  db.pacientes.updateMany({ lopdpac: { $exists: true } }, { $unset: { lopdpac: "" } })
+  db.usuarios.updateMany({ lopdusu: { $exists: false } }, { $set: { lopdusu: true } })
+  ```
 - El modelo `Usuario` exige DNI y correo **únicos**: MongoDB solo crea esos índices si la colección `usuarios`
   no tiene ya DNI o correos repetidos (la ruta de registro lo comprueba igualmente).
 
