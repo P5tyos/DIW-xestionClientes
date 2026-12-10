@@ -36,4 +36,4 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 ## Documentación e probas (09/12/2026)
 - [x] README en castelán: posta en marcha, `.env`, primeira vez cunha BD existente, usuarios de proba e funcionalidades engadidas
 - [x] Persoa de proba **Doctor Paciente** (SC-003): ficha de paciente (DNI 11223344B) e de doutor (doctor.paciente@sanidadteis.com),
-      conta con contrasinal `proba123`; co DNI entra coma paciente e co correo coma doutor (probado)
+      conta con contrasinal `abc123`; co DNI entra coma paciente e co correo coma doutor (probado)

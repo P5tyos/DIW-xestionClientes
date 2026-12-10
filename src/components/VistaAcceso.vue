@@ -2,7 +2,8 @@
 <template>
   <!-- páxina de acceso: un panel estreito centrado (só dous campos, non precisa máis ancho) -->
   <!-- variante="vidro": panel de vidro transparente; o formulario vai dentro nunha píldora crema (pilula) -->
-  <TarxetaPanel variante="vidro" class="mx-auto w-full max-w-md text-left">
+  <!-- max-w-lg: o mesmo ancho ca Rexistro -->
+  <TarxetaPanel variante="vidro" class="mx-auto w-full max-w-lg text-left">
     <TituloSeccion><LogIn class="size-5" aria-hidden="true" /> Acceso de usuario</TituloSeccion>
 
     <!-- Entrar envía DNI (ou correo) e contrasinal a /api/auth/login; se son correctos, garda a sesión (authStore) e vai a Inicio -->

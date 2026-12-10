@@ -2,7 +2,8 @@
 <template>
   <!-- páxina de rexistro: mesmo panel estreito centrado que a de acceso -->
   <!-- variante="vidro": panel de vidro transparente; o formulario vai dentro nunha píldora crema (pilula) -->
-  <TarxetaPanel variante="vidro" class="mx-auto w-full max-w-md text-left">
+  <!-- max-w-lg (512 px): o xusto para que a casiña da política colla nunha liña no escritorio (precisa 480 px; Acceso ten o mesmo ancho) -->
+  <TarxetaPanel variante="vidro" class="mx-auto w-full max-w-lg text-left">
     <TituloSeccion><UserPlus class="size-5" aria-hidden="true" /> Rexistro de usuario</TituloSeccion>
 
     <!-- de momento só o esqueleto: non se garda nada (falta o backend de usuarios) -->
@@ -83,7 +84,7 @@
       </CampoFormulario>
 
       <!-- erro enriba do botón (coma nos outros formularios) -->
-      <CaixaErros v-if="documentoInvalido || correoInvalido || contrasinalNonValido || nonCoinciden">
+      <CaixaErros v-if="documentoInvalido || correoInvalido || contrasinalNonValido || nonCoinciden || politicaSenAceptar">
         <p v-if="documentoInvalido" id="dni-erro" role="alert">
           DNI/NIE non válido. Exemplo: 12345678Z ou X1234567L
         </p>
@@ -94,13 +95,26 @@
           O contrasinal debe ter polo menos 6 caracteres.
         </p>
         <p v-if="nonCoinciden" id="repetir-erro" role="alert">Os dous contrasinais teñen que ser iguais.</p>
+        <p v-if="politicaSenAceptar" id="politica-erro" role="alert">
+          Para rexistrarte, acepta a Política de privacidade e confidencialidade.
+        </p>
       </CaixaErros>
 
       <!-- política de privacidade (indicación do profesor: acéptase ao crear a conta, non na ficha do paciente).
            required: sen marcala o navegador non deixa enviar o formulario. A ligazón ábrese noutra lapela
            para non perder o que xa se escribiu -->
       <label class="flex items-start gap-2 text-sm">
-        <input v-model="aceptaPolitica" type="checkbox" required class="mt-0.5 size-5 shrink-0 accent-acento" />
+        <!-- sen "required": o erro móstrase coma os demais, na caixa vermella (non a burbulla do navegador).
+             aria-required di aos lectores de pantalla que é obrigatoria; o erro desaparece ao marcala -->
+        <input
+          v-model="aceptaPolitica"
+          type="checkbox"
+          aria-required="true"
+          :aria-invalid="politicaSenAceptar"
+          aria-describedby="politica-erro"
+          class="mt-0.5 size-5 shrink-0 accent-acento"
+          @change="politicaSenAceptar = politicaSenAceptar && !aceptaPolitica"
+        />
         <span>
           Acepto a
           <a :href="$router.resolve({ name: 'PoliticaPrivacidad' }).href" target="_blank" rel="noopener noreferrer" class="underline">
@@ -138,6 +152,7 @@ const router = useRouter();
 const rexistrando = ref(false);         // true mentres se espera a resposta do servidor
 const dni = ref("");                    // DNI/NIE escrito (é o nome de usuario)
 const aceptaPolitica = ref(false);      // casiña "Acepto a Política de privacidade" (lopdusu na conta)
+const politicaSenAceptar = ref(false);  // true = móstrase o erro "Para rexistrarte, acepta a Política…" (só ao premer Crear conta)
 const correo = ref("");                 // correo escrito (para recuperar o contrasinal)
 const contrasinal = ref("");            // contrasinal escrito
 const repetirContrasinal = ref("");     // o contrasinal escrito outra vez
@@ -158,7 +173,8 @@ async function rexistrar() {
   validarCorreo();
   comprobarContrasinal();
   comprobarCoinciden();
-  if (documentoInvalido.value || correoInvalido.value || nonCoinciden.value || contrasinalNonValido.value) {
+  politicaSenAceptar.value = !aceptaPolitica.value;
+  if (documentoInvalido.value || correoInvalido.value || nonCoinciden.value || contrasinalNonValido.value || politicaSenAceptar.value) {
     return;
   }
   rexistrando.value = true;

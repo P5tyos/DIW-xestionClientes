@@ -41,8 +41,8 @@ Al arrancar por primera vez, el servidor crea el usuario administrador si no exi
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `99999999R` o `admin@sanidadteis.com` | `admin123` | admin (se crea al arrancar) |
-| `11223344B` (DNI) | `proba123` | paciente: "Doctor Paciente" entra como paciente con su DNI… |
-| `doctor.paciente@sanidadteis.com` (correo) | `proba123` | …y como doctor con su correo (SC-003) |
+| `11223344B` (DNI) | `abc123` | paciente: "Doctor Paciente" entra como paciente con su DNI… |
+| `doctor.paciente@sanidadteis.com` (correo) | `abc123` | …y como doctor con su correo (SC-003) |
 
 "Doctor Paciente" solo existe en la base de datos de desarrollo: en otra base de datos hay que crear antes su ficha
 de paciente (DNI `11223344B`) y de doctor (ese correo) y después registrar la cuenta.
