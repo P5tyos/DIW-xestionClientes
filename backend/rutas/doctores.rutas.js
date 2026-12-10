@@ -1,7 +1,28 @@
 import express from "express";
 import Doctor from "../modelos/Doctor.js";
+import { autenticar, permitirRoles } from "../middleware/autenticacion.js";
+import { doctorDoToken } from "../middleware/doctorDoToken.js";
 
 const router = express.Router();
+
+// ---- coma na solución do profesor: "/me" vai ANTES do control xeral de admin e de "/:especialidad" ----
+
+// a ficha do doctor que iniciou sesión, polo correo do seu token (só ve a súa)
+router.get("/me", autenticar, permitirRoles("doctor"), async (req, res) => {
+    try {
+        const doctor = await doctorDoToken(req);
+        if (!doctor) {
+            return res.status(404).json({ mensaje: "Ficha de doctor no encontrada" });
+        }
+        res.json(doctor);
+    } catch (error) {
+        console.error("ERROR AL OBTENER LA FICHA DEL DOCTOR", error);
+        res.status(500).json({ mensaje: "Error al obtener la ficha del doctor" });
+    }
+});
+
+// desde aquí, o resto (listado, busca por especialidade, crear, modificar, eliminar) precisa token válido e rol admin
+router.use(autenticar, permitirRoles("admin"));
 
 // os doctores non teñen ningún campo único: consideramos duplicado só un doctor con TODOS os datos iguais
 const datosDoctor = (body) => ({

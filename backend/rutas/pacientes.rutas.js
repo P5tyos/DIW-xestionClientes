@@ -1,7 +1,51 @@
 import express from "express";
 import Paciente from "../modelos/Paciente.js";
+import Cita from "../modelos/Cita.js";
+import { autenticar, permitirRoles } from "../middleware/autenticacion.js";
+import { doctorDoToken } from "../middleware/doctorDoToken.js";
 
 const router = express.Router();
+
+// ---- rutas con permisos especiais: van ANTES do control xeral de admin (router.use, máis abaixo) ----
+// e "/me" antes de "/:dni" (se non, "me" tomaríase coma un DNI)
+
+// a ficha do paciente que iniciou sesión, polo DNI do seu token (só el ve a súa)
+router.get("/me", autenticar, permitirRoles("paciente"), async (req, res) => {
+    try {
+        const paciente = await Paciente.findOne({ dnipac: req.usuario.dniusu });
+        if (!paciente) {
+            return res.status(404).json({ mensaje: "Ficha de paciente no encontrada" });
+        }
+        res.json(paciente);
+    } catch (error) {
+        console.error("ERROR AL OBTENER LA FICHA DEL PACIENTE", error);
+        res.status(500).json({ mensaje: "Error al obtener la ficha del paciente" });
+    }
+});
+
+// un paciente polo DNI: o admin calquera; un doctor só os pacientes cos que ten algunha cita
+// (en Citas, ✏️ carga a cita xunto co seu paciente)
+router.get("/:dni", autenticar, permitirRoles("admin", "doctor"), async (req, res) => {
+    try {
+        if (req.usuario.rol === "doctor") {
+            const doctor = await doctorDoToken(req);
+            if (!doctor || !(await Cita.exists({ pacienteDNI: req.params.dni, doctorId: doctor._id }))) {
+                return res.status(403).json({ mensaje: "No tienes permiso para esta acción" });
+            }
+        }
+        const paciente = await Paciente.findOne({ dnipac: req.params.dni });
+        if (!paciente) {
+            return res.status(404).json({ mensaje: "Paciente no encontrado" });
+        }
+        res.json(paciente);
+    } catch (error) {
+        console.error("ERROR AL OBTENER EL PACIENTE", error);
+        res.status(500).json({ mensaje: "Error al obtener el paciente" });
+    }
+});
+
+// desde aquí, o resto (listado, crear, modificar, eliminar) precisa token válido e rol admin
+router.use(autenticar, permitirRoles("admin"));
 
 //eliminar
 router.delete("/:dni", async (req, res) => {
@@ -91,23 +135,5 @@ router.put("/:dni", async (req, res) => {
     };
 });
 
-
-//Obtener un paciente por dni
-router.get("/:dni", async (req, res) => {
-    try {
-        const paciente = await Paciente.findOne({
-            dnipac: req.params.dni,
-        });  //es el select sql
-        if (!paciente) {
-            return res.status(404).json({
-               mensaje: "Paciente no encontrado" ,
-            });
-        }
-        res.json(paciente);
-    } catch (error) {
-        res.status(500).json({ 
-            mensaje: "Error al obtener los pacientes", error });
-    };
-});
 
 export default router;

@@ -1,13 +1,32 @@
 import express from "express";
 import Cita from "../modelos/Cita.js";
 import Paciente from "../modelos/Paciente.js";
+import { autenticar, permitirRoles } from "../middleware/autenticacion.js";
+import { doctorDoToken } from "../middleware/doctorDoToken.js";
 
 const router = express.Router();
 
-// Obter todas as citas (populate cambia o doctorId polos datos completos do doctor)
-router.get("/", async (req, res) => {
+// todas as rutas de citas precisan sesión iniciada (token válido); cada unha di despois que roles poden
+router.use(autenticar);
+
+// campos que un doctor pode cambiar nas súas citas (o resto só o admin)
+const CAMPOS_DOCTOR = ["diagnostico", "tratamiento", "estado"];
+
+// Obter as citas (populate cambia o doctorId polos datos completos do doctor), segundo o rol:
+// admin → todas; doctor → as súas; paciente → as súas (polo DNI do token)
+router.get("/", permitirRoles("admin", "doctor", "paciente"), async (req, res) => {
     try {
-        const citas = await Cita.find().populate("doctorId");
+        let filtro = {};
+        if (req.usuario.rol === "doctor") {
+            const doctor = await doctorDoToken(req);
+            if (!doctor) {
+                return res.json([]); // un doctor sen ficha non ten citas
+            }
+            filtro = { doctorId: doctor._id };
+        } else if (req.usuario.rol === "paciente") {
+            filtro = { pacienteDNI: req.usuario.dniusu };
+        }
+        const citas = await Cita.find(filtro).populate("doctorId");
         res.json(citas);
     } catch (error) {
         console.error("ERROR AL OBTENER CITAS", error);
@@ -15,8 +34,8 @@ router.get("/", async (req, res) => {
     }
 });
 
-// Crear
-router.post("/", async (req, res) => {
+// Crear (só o admin)
+router.post("/", permitirRoles("admin"), async (req, res) => {
     try {
         // comprobamos que existe un paciente con ese DNI
         const paciente = await Paciente.findOne({ dnipac: req.body.pacienteDNI });
@@ -32,10 +51,28 @@ router.post("/", async (req, res) => {
     }
 });
 
-// Modificar (a cita identifícase polo _id da URL)
-router.put("/:id", async (req, res) => {
+// Modificar (a cita identifícase polo _id da URL): o admin todo; o doctor só as súas citas e só CAMPOS_DOCTOR
+router.put("/:id", permitirRoles("admin", "doctor"), async (req, res) => {
     try {
         delete req.body._id; // o _id non se pode cambiar
+        if (req.usuario.rol === "doctor") {
+            const doctor = await doctorDoToken(req);
+            // só se copian os campos permitidos; calquera outro dato do body ignórase.
+            // Aquí updateOne (non Replace): o doctor non envía a cita enteira, e Replace borraría o resto
+            const cambios = {};
+            for (const campo of CAMPOS_DOCTOR) {
+                if (req.body[campo] !== undefined) cambios[campo] = req.body[campo];
+            }
+            const cita = doctor && await Cita.findOneAndUpdate(
+                { _id: req.params.id, doctorId: doctor._id }, // ten que ser unha cita súa
+                { $set: cambios },
+                { new: true }
+            );
+            if (!cita) {
+                return res.status(404).json({ mensaje: "Cita no encontrada" });
+            }
+            return res.json(cita);
+        }
         // Replace garda a cita enteira tal como vén (petición do profesor; os campos que xa non se usan, coma
         // observacions, desaparecen). findOneAndReplace co _id: mongoose non ten "findByIdAndReplace"
         const cita = await Cita.findOneAndReplace({ _id: req.params.id }, req.body, { new: true });
@@ -49,8 +86,8 @@ router.put("/:id", async (req, res) => {
     }
 });
 
-// Eliminar
-router.delete("/:id", async (req, res) => {
+// Eliminar (só o admin: plan de roles, REQ-027)
+router.delete("/:id", permitirRoles("admin"), async (req, res) => {
     try {
         const cita = await Cita.findByIdAndDelete(req.params.id);
         if (!cita) {

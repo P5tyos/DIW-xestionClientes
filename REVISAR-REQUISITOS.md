@@ -38,7 +38,7 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 - [x] Persoa de proba **Doctor Paciente** (SC-003): ficha de paciente (DNI 11223344B) e de doutor (doctor.paciente@sanidadteis.com),
       conta con contrasinal `abc123`; co DNI entra coma paciente e co correo coma doutor (probado)
 
-## Plan de roles e autenticación (acordado o 10/12/2026, AÍNDA SEN IMPLEMENTAR)
+## Plan de roles e autenticación (acordado o 10/12/2026; pasos 1-3 feitos)
 Base: o material do profe (`descarga Authenticacion/`: `autenticacion.js`, `doctores.rutas.js`, `doctores.js`,
 `index.js`, `NavBar.vue`, `XestionDoctores.vue`, `usuarios.rutas.js` e os PDF da UD9). O que se copia vai adaptado
 ao noso código (nomes en galego, estilo de vidro); os extras non se quitan.
@@ -67,10 +67,10 @@ ao noso código (nomes en galego, estilo de vidro); os extras non se quitan.
 - **Eliminar citas** (🗑️ e "Eliminar"): **só para o admin**, oculto para os demais e rexeitado pola API.
 
 ### Pasos
-1. [ ] **Middleware** `backend/middleware/autenticacion.js` (do profe): `autenticar` (Bearer + `jwt.verify` → 401)
+1. [x] **Middleware** `backend/middleware/autenticacion.js` (do profe): `autenticar` (Bearer + `jwt.verify` → 401)
        e `permitirRoles(...)` (→ 403). Tamén: o servidor non arranca se falta `JWT_SECRET` (coma no seu código).
-2. [ ] **Enviar o token** en cada petición protexida: `configAutenticacion()` nos `src/api/*.js` (`Authorization: Bearer …`).
-3. [ ] **Protexer as rutas da API:**
+2. [x] **Enviar o token** en cada petición protexida: `configAutenticacion()` nos `src/api/*.js` (`Authorization: Bearer …`).
+3. [x] **Protexer as rutas da API** (10/12/2026, probado con cada rol; un doctor tamén pode ver un paciente polo DNI se ten unha cita con el):
        - pacientes: `GET /me` para o paciente (polo DNI do token); o resto só admin;
        - doctores: `GET /me` para o doctor (polo correo do token); o resto só admin;
        - citas: `GET` filtrado segundo o rol (doctor → as súas; paciente → as súas, máis adiante; admin → todas);
