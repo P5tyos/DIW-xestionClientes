@@ -13,7 +13,9 @@ router.use(autenticar);
 const CAMPOS_DOCTOR = ["diagnostico", "tratamiento", "estado"];
 
 // Obter as citas (populate cambia o doctorId polos datos completos do doctor), segundo o rol:
-// admin → todas; doctor → as súas; paciente → as súas (polo DNI do token)
+// admin → todas; doctor → as súas; paciente → as súas (polo DNI do token).
+// Cada cita leva tamén nomePaciente (plan de roles, paso 4): a cita só garda o DNI e os doctores
+// xa non poden pedir a lista de pacientes, así que o servidor engade o nome
 router.get("/", permitirRoles("admin", "doctor", "paciente"), async (req, res) => {
     try {
         let filtro = {};
@@ -26,8 +28,14 @@ router.get("/", permitirRoles("admin", "doctor", "paciente"), async (req, res) =
         } else if (req.usuario.rol === "paciente") {
             filtro = { pacienteDNI: req.usuario.dniusu };
         }
-        const citas = await Cita.find(filtro).populate("doctorId");
-        res.json(citas);
+        // lean(): obxectos simples (non documentos de mongoose), así podemos engadirlles o campo nomePaciente
+        const citas = await Cita.find(filtro).populate("doctorId").lean();
+        // nomes dos pacientes destas citas nunha soa consulta (non unha por cita): DNI → "Nome Apelido"
+        const dnis = [...new Set(citas.map((c) => c.pacienteDNI))];
+        const pacientes = await Paciente.find({ dnipac: { $in: dnis } }, { dnipac: 1, nomepac: 1, apelpac: 1 }).lean();
+        const nomes = Object.fromEntries(pacientes.map((p) => [p.dnipac, `${p.nomepac} ${p.apelpac}`]));
+        // "" se o paciente xa non existe (a páxina mostra entón un aviso)
+        res.json(citas.map((c) => ({ ...c, nomePaciente: nomes[c.pacienteDNI] ?? "" })));
     } catch (error) {
         console.error("ERROR AL OBTENER CITAS", error);
         res.status(500).json({ mensaje: "Error al obtener las citas" });

@@ -75,7 +75,7 @@ ao noso código (nomes en galego, estilo de vidro); os extras non se quitan.
        - doctores: `GET /me` para o doctor (polo correo do token); o resto só admin;
        - citas: `GET` filtrado segundo o rol (doctor → as súas; paciente → as súas, máis adiante; admin → todas);
          `PUT` do doctor só nas súas citas e só `diagnostico`, `tratamiento`, `estado`; `DELETE` só admin.
-4. [ ] **Nome do paciente nas citas:** `GET /api/citas` engade `nomePaciente` a cada cita (unha consulta máis aos pacientes;
+4. [x] **Nome do paciente nas citas** (10/12/2026; Axenda xa o usa, xa non pide a lista de pacientes): `GET /api/citas` engade `nomePaciente` a cada cita (unha consulta máis aos pacientes;
        o modelo non cambia). Fai falta porque o doctor xa non poderá pedir a lista de pacientes; tamén o usa Axenda.
 5. [ ] **Router:** `meta: { roles: [...] }` nas rutas de xestión e comprobación no `router.beforeEach` que xa temos
        (sen sesión → Acceso; rol sen permiso → Inicio).
