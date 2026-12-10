@@ -18,7 +18,7 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 ## Citas
 - [x] REQ-027: **eliminar** citas desde a páxina (🗑️ en cada fila e "Eliminar" no formulario, con confirmación) — 09/12/2026
 - O estado **Borrada** queda (é un extra noso: os extras non se quitan)
-- [ ] **Máis adiante:** o borrado de citas só para o **admin** (🗑️ e "Eliminar" visibles só con `authStore.esAdmin`).
+- [ ] **Máis adiante:** o borrado de citas só para o **admin** (ver "Plan de roles" abaixo, paso 3).
       O profe dixo ata agora que unha cita non se borra porque é unha proba; o requisito REQ-027 di o contrario
 
 ## Contido e datos
@@ -37,3 +37,56 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 - [x] README en castelán: posta en marcha, `.env`, primeira vez cunha BD existente, usuarios de proba e funcionalidades engadidas
 - [x] Persoa de proba **Doctor Paciente** (SC-003): ficha de paciente (DNI 11223344B) e de doutor (doctor.paciente@sanidadteis.com),
       conta con contrasinal `abc123`; co DNI entra coma paciente e co correo coma doutor (probado)
+
+## Plan de roles e autenticación (acordado o 10/12/2026, AÍNDA SEN IMPLEMENTAR)
+Base: o material do profe (`descarga Authenticacion/`: `autenticacion.js`, `doctores.rutas.js`, `doctores.js`,
+`index.js`, `NavBar.vue`, `XestionDoctores.vue`, `usuarios.rutas.js` e os PDF da UD9). O que se copia vai adaptado
+ao noso código (nomes en galego, estilo de vidro); os extras non se quitan.
+
+### Que ve cada rol
+| | Sen sesión | Sen clasificar (`""`) | Paciente | Doctor | Admin |
+|---|---|---|---|---|---|
+| Páxinas públicas (Inicio, Servizos, Tarifas, Sobre nós, Aviso, Política) | si | si | si | si | si |
+| **Pacientes** | non (ligazón oculta) | non | **só a súa ficha, de lectura** | non (ligazón oculta) | todo |
+| **Doctores** | non | non | non (ligazón oculta) | **só a súa ficha ("Os meus datos")** | todo |
+| **Citas** | non | non | as súas (**máis adiante**, deixar sitio) | as súas | todas |
+| **Axenda** | non | non | non | si | si |
+
+### Detalles por rol
+- **Sen sesión e sen clasificar:** as ligazóns de xestión ocúltanse e as páxinas redirixen a Acceso (sen sesión) ou a Inicio.
+- **Paciente → Pacientes:** a súa ficha cargada no formulario, **todos os campos desactivados**, sen Gardar / Limpiar /
+  Eliminar / 🔍 nin táboa. En cada campo a axuda: *"Para cambiar os teus datos, ponte en contacto coa clínica."*
+- **Doctor → Doctores:** tarxeta "Os meus datos" (lista `dl`, só lectura), coma na solución do profe.
+- **Doctor → Citas:**
+  - cárgase **el mesmo como doutor** automaticamente (desde o seu token); o 🧹 do doutor non se ve e non se pode cambiar;
+  - a lista mostra **só as súas citas**; ✏️ carga a cita **co seu paciente** (así escolle o paciente);
+  - **só pode cambiar Diagnóstico, Tratamento e Estado** (o resto de campos desactivados);
+  - na lista, a columna "Doctor" pasa a ser **"Paciente" co nome** do paciente.
+- **Paciente → Citas (máis adiante):** as súas citas, coa columna **"Doctor"** (xa vén co nome do doutor).
+- **"Mostrar todas as citas"** (en Opcións): **só para o admin**.
+- **Eliminar citas** (🗑️ e "Eliminar"): **só para o admin**, oculto para os demais e rexeitado pola API.
+
+### Pasos
+1. [ ] **Middleware** `backend/middleware/autenticacion.js` (do profe): `autenticar` (Bearer + `jwt.verify` → 401)
+       e `permitirRoles(...)` (→ 403). Tamén: o servidor non arranca se falta `JWT_SECRET` (coma no seu código).
+2. [ ] **Enviar o token** en cada petición protexida: `configAutenticacion()` nos `src/api/*.js` (`Authorization: Bearer …`).
+3. [ ] **Protexer as rutas da API:**
+       - pacientes: `GET /me` para o paciente (polo DNI do token); o resto só admin;
+       - doctores: `GET /me` para o doctor (polo correo do token); o resto só admin;
+       - citas: `GET` filtrado segundo o rol (doctor → as súas; paciente → as súas, máis adiante; admin → todas);
+         `PUT` do doctor só nas súas citas e só `diagnostico`, `tratamiento`, `estado`; `DELETE` só admin.
+4. [ ] **Nome do paciente nas citas:** `GET /api/citas` engade `nomePaciente` a cada cita (unha consulta máis aos pacientes;
+       o modelo non cambia). Fai falta porque o doctor xa non poderá pedir a lista de pacientes; tamén o usa Axenda.
+5. [ ] **Router:** `meta: { roles: [...] }` nas rutas de xestión e comprobación no `router.beforeEach` que xa temos
+       (sen sesión → Acceso; rol sen permiso → Inicio).
+6. [ ] **Menú:** ligazóns de Pacientes, Doctores, Citas e Axenda visibles só para os roles con permiso.
+7. [ ] **Páxinas:** Pacientes de lectura para o paciente; "Os meus datos" para o doctor; Citas do doctor
+       (doutor fixo, campos bloqueados, columna Paciente, sen "Mostrar todas" nin Eliminar).
+8. [ ] **Probar cada rol** cos usuarios de proba (admin, Doctor Paciente por DNI e por correo) e actualizar README e CLAUDE.md.
+
+### Ter en conta
+- O admin segue sendo **admin** aínda que entre co DNI 99999999R (que tamén é a ficha de paciente de Greg Horvath).
+  O login do profe non ten esta excepción: se algún día se usa o seu `usuarios.rutas.js`, hai que engadila.
+- Sen o token nas peticións (paso 2), as rutas protexidas responden sempre 401: os pasos 1-3 van xuntos.
+- O que se oculta no menú ou nas páxinas só mellora a navegación; a protección de verdade é a da API (pasos 1-3).
+
