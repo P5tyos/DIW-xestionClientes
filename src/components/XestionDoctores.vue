@@ -1,7 +1,27 @@
 <template>
-  <!-- rounded-t-none: as esquinas de arriba rectas, para que o panel quede pegado ao menú sen oco; as de abaixo seguen redondeadas.
+  <!-- doctor con sesión: só a súa ficha, de lectura ("Os meus datos", coma na solución do profesor; plan de roles) -->
+  <TarxetaPanel v-if="authStore.esDoctor" etiqueta="div" variante="vidro" class="w-full rounded-t-none text-left">
+    <TituloSeccion><Stethoscope class="size-5" aria-hidden="true" /> Os meus datos</TituloSeccion>
+    <div class="pilula flex flex-col gap-4 p-4 md:p-8">
+      <p v-if="erroFicha" class="text-perigo" role="alert">{{ erroFicha }}</p>
+      <!-- lista de definicións (dl): cada dato co seu nome (dt) e o seu valor (dd); dúas columnas desde md -->
+      <dl v-else-if="miDoctor" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div v-for="dato in datosMiDoctor" :key="dato.nome">
+          <dt class="text-sm font-semibold text-titulo">{{ dato.nome }}</dt>
+          <dd class="mt-1">{{ dato.valor }}</dd>
+        </div>
+      </dl>
+      <p v-else role="status">Cargando os teus datos…</p>
+      <p v-if="miDoctor" class="flex items-center gap-2 rounded-2xl border border-acento bg-acento-suave px-4 py-2 text-sm">
+        <Info class="size-5 shrink-0 text-titulo" aria-hidden="true" /> Para cambiar os teus datos, ponte en contacto coa clínica.
+      </p>
+    </div>
+  </TarxetaPanel>
+
+  <!-- admin: a xestión de doctores completa.
+       rounded-t-none: as esquinas de arriba rectas, para que o panel quede pegado ao menú sen oco; as de abaixo seguen redondeadas.
        variante="vidro": panel de vidro transparente; todo o que leva texto vai dentro en píldoras crema (pilula) -->
-  <TarxetaPanel etiqueta="div" variante="vidro" class="w-full rounded-t-none text-left">
+  <TarxetaPanel v-else etiqueta="div" variante="vidro" class="w-full rounded-t-none text-left">
     <TituloSeccion><Stethoscope class="size-5" aria-hidden="true" /> Xestión de doctores</TituloSeccion>
 
     <!-- o formulario enteiro nunha píldora crema: as etiquetas e os textos lense ben (non van directos sobre o vidro) -->
@@ -220,6 +240,7 @@ import {
   saveDoctor,
   deleteDoctor,
   modifyDoctor,
+  getMiDoctor, // a ficha do doctor con sesión (rol doctor)
 } from "../api/doctores.js";
 import {
   alertaExito,
@@ -230,7 +251,8 @@ import {
 } from "../utils/alertas.js";
 import { generarPDF } from "../utils/pdf.js";
 import { useDoctorStore } from "../store/doctorStore.js";
-import { Stethoscope, ClipboardList, BrushCleaning, Printer, Pencil, Trash2 } from "lucide-vue-next";
+import { Stethoscope, ClipboardList, BrushCleaning, Printer, Pencil, Trash2, Info } from "lucide-vue-next";
+import { useauthStore } from "../store/authStore.js";
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import TituloSeccion from "./comun/TituloSeccion.vue";
 import CampoFormulario from "./comun/CampoFormulario.vue";
@@ -239,6 +261,20 @@ import BotonAccion from "./comun/BotonAccion.vue";
 
 // cabeceiras da táboa (así o <th> escríbese unha soa vez)
 const cabeceiras = ["#", "ID", "Apelido", "Nome", "Colexiado", "Telefono", "Especialidade", "Accións"];
+
+// plan de roles: o doctor con sesión só ve a súa ficha ("Os meus datos"); o admin xestiona todos
+const authStore = useauthStore();
+const miDoctor = ref(null); // a ficha do doctor con sesión (GET /api/doctores/me)
+const erroFicha = ref("");  // mensaxe se non se puido cargar
+// os datos da ficha, cada un co seu nome, para a lista de definicións (dl)
+const datosMiDoctor = computed(() => miDoctor.value && [
+  { nome: "Nome", valor: miDoctor.value.nomedoc },
+  { nome: "Apelidos", valor: miDoctor.value.apeldoc },
+  { nome: "Correo", valor: miDoctor.value.maildoc },
+  { nome: "Móbil", valor: miDoctor.value.movildoc },
+  { nome: "Especialidade", valor: miDoctor.value.espedoc },
+  { nome: "Colexiado", valor: miDoctor.value.coledoc ? "Si" : "Non" },
+]);
 
 const doctores = ref([]); //lista de doctores da BD
 const especialidades = ref([]); //lista de especialidades para o select
@@ -320,6 +356,16 @@ const doctoresFiltrados = computed(() => {
 
 // ao abrir a páxina: carga as especialidades e a lista de doctores (cada unha co seu aviso se falla)
 onMounted(async () => {
+  // doctor: só a súa ficha (a lista de doctores só a pode pedir o admin)
+  if (authStore.esDoctor) {
+    try {
+      miDoctor.value = await getMiDoctor();
+    } catch (error) {
+      console.error("Erro ao cargar a ficha do doctor:", error);
+      erroFicha.value = "Non foi posible cargar os teus datos. Contacte coa clínica.";
+    }
+    return;
+  }
   try {
     especialidades.value = await obtenerEspecialidades();
   } catch (error) {

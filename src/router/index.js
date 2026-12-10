@@ -25,10 +25,12 @@ const routes = [
     {path: '/servicios-medicos', name: 'ServiciosMedicos', component: ServiciosMedicos}, //step 2 add it to the path. next inster into navBar
     {path: '/tarifas', name: 'TariFas', component: TariFas},
     {path: '/politica-privacidad', name: 'PoliticaPrivacidad', component: PoliticaPrivacidad},
-    {path: '/xestion-pacientes', name: 'XestionPaciente', component: XestionPaciente},
-    {path: '/xestion-doctores', name: 'XestionDoctores', component: XestionDoctores},
-    {path: '/xestion-citas', name: 'XestionCitas', component: XestionCitas},
-    {path: '/axenda', name: 'AxendaDia', component: AxendaDia},
+    // páxinas de xestión: meta.roles = roles que poden entrar (plan de roles, paso 5). O menú usa a mesma lista
+    // paciente: só a súa ficha (de lectura); doctor: só a súa ficha e as súas citas; Citas do paciente: máis adiante
+    {path: '/xestion-pacientes', name: 'XestionPaciente', component: XestionPaciente, meta: { roles: ['admin', 'paciente'] }},
+    {path: '/xestion-doctores', name: 'XestionDoctores', component: XestionDoctores, meta: { roles: ['admin', 'doctor'] }},
+    {path: '/xestion-citas', name: 'XestionCitas', component: XestionCitas, meta: { roles: ['admin', 'doctor'] }},
+    {path: '/axenda', name: 'AxendaDia', component: AxendaDia, meta: { roles: ['admin', 'doctor'] }},
     {path: '/acceso', name: 'VistaAcceso', component: VistaAcceso},
     {path: '/rexistro', name: 'VistaRexistro', component: VistaRexistro},
     {path: '/maqueta', name: 'MaquetaVidro', component: MaquetaVidro}, // proba do estilo vidro líquido (sen ligazón no menú)
@@ -42,11 +44,17 @@ const router = createRouter({
 
 // en cada cambio de páxina: se o token caducou mentres a app estaba aberta, pechamos a sesión e avisamos
 // (se non, o menú seguiría mostrando "Saír" ata o seguinte F5). Non protexe páxinas: todas seguen abertas
-router.beforeEach(() => {
+// e (paso 5) as páxinas con meta.roles: sen sesión → Acceso; cun rol sen permiso → Inicio.
+// Isto só mellora a navegación: a protección de verdade está na API (middleware autenticar / permitirRoles)
+router.beforeEach((to) => {
     const authStore = useauthStore();
     if (authStore.comprobarCaducidade()) {
         alertaInfo("A túa sesión caducou. Volve iniciar sesión.", "Sesión caducada");
     }
+    if (!to.meta.roles) return true; // páxina pública
+    if (!authStore.estaAutenticado) return { name: 'VistaAcceso' };
+    if (!to.meta.roles.includes(authStore.rol)) return { name: 'IniCio' };
+    return true;
 });
 
 export default router

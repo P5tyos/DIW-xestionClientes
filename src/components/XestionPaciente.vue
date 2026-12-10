@@ -9,13 +9,26 @@
   <!-- rounded-t-none: as esquinas de arriba rectas, para que o panel quede pegado ao menú sen oco; as de abaixo seguen redondeadas.
        variante="vidro": panel de vidro transparente; todo o que leva texto vai dentro en píldoras crema (pilula) -->
   <TarxetaPanel etiqueta="div" variante="vidro" class="w-full rounded-t-none text-left">
-    <TituloSeccion><Users class="size-5" aria-hidden="true" /> Xestión de pacientes</TituloSeccion>
+    <!-- paciente con sesión (soLectura): ve só a súa ficha, sen poder cambiala (plan de roles) -->
+    <TituloSeccion><Users class="size-5" aria-hidden="true" /> {{ soLectura ? "Os meus datos" : "Xestión de pacientes" }}</TituloSeccion>
 
     <!-- o formulario enteiro nunha píldora crema: as etiquetas e os textos lense ben (non van directos sobre o vidro) -->
     <form class="pilula mb-8 flex flex-col gap-4 p-4 md:p-6" @submit.prevent="guardarPaciente">
       <!-- validación: o erro aparece ao saír do campo (@blur); mentres hai erro, revalídase con cada tecla (@input)
            e desaparece en canto o valor é correcto. O valor escrito nunca se borra -->
 
+      <!-- paciente: aviso de que os datos só se cambian na clínica -->
+      <p v-if="soLectura" id="axuda-lectura" class="flex items-center gap-2 rounded-2xl border border-acento bg-acento-suave px-4 py-2 text-sm">
+        <Info class="size-5 shrink-0 text-titulo" aria-hidden="true" /> {{ AXUDA_LECTURA }}
+      </p>
+      <!-- fieldset: cun só disabled desactiva todos os campos de dentro (para o paciente). O title repite o aviso
+           ao pasar o rato por riba dos campos. Sen marco nin marxes propias, coa mesma disposición ca o formulario -->
+      <fieldset
+        :disabled="soLectura"
+        :title="soLectura ? AXUDA_LECTURA : undefined"
+        :aria-describedby="soLectura ? 'axuda-lectura' : undefined"
+        class="m-0 flex min-w-0 flex-col gap-4 border-0 p-0"
+      >
       <!-- fila 1: DNI (+ 🔍 e 🧹), apelido e nome. No móbil, un campo por fila; desde md, en liña -->
       <div class="flex flex-col gap-4 md:flex-row">
         <CampoFormulario id="dni" etiqueta="DNI/NIE" obrigatorio :erro="documentoInvalido" class="md:w-auto" v-slot="{ clases }">
@@ -35,10 +48,10 @@
             @keydown.tab="cargarSeUnico"
           />
           <!-- 🔍 tamén se bloquea mentres editamos: co DNI bloqueado só volvería cargar o mesmo paciente -->
-          <BotonAccion variante="icona" class="shrink-0" :disabled="editando" title="Buscar" aria-label="Buscar paciente por DNI" @click="buscarPaciente">
+          <BotonAccion v-if="!soLectura" variante="icona" class="shrink-0" :disabled="editando" title="Buscar" aria-label="Buscar paciente por DNI" @click="buscarPaciente">
             <Search class="size-5" aria-hidden="true" />
           </BotonAccion>
-          <BotonAccion variante="icona" class="shrink-0" title="Limpar formulario" aria-label="Limpar formulario" @click="limparConConfirmacion">
+          <BotonAccion v-if="!soLectura" variante="icona" class="shrink-0" title="Limpar formulario" aria-label="Limpar formulario" @click="limparConConfirmacion">
             <BrushCleaning class="size-5" aria-hidden="true" />
           </BotonAccion>
         </CampoFormulario>
@@ -123,9 +136,11 @@
         </CampoFormulario>
       </div>
       -->
+      </fieldset>
 
-      <!-- erros e botóns, centrados (a política de privacidade acéptase agora ao crear a conta, en Rexistro) -->
-      <div class="flex flex-col items-center gap-4">
+      <!-- erros e botóns, centrados (a política de privacidade acéptase agora ao crear a conta, en Rexistro).
+           O paciente non os ve: non pode gardar nin eliminar -->
+      <div v-if="!soLectura" class="flex flex-col items-center gap-4">
         <!-- mensaxes de erro: xuntas enriba de Gardar, cun exemplo válido.
              Manteñen os id para que o aria-describedby de cada campo siga apuntando á súa mensaxe -->
         <CaixaErros v-if="documentoInvalido || correoInvalido || telefonoIncorrecto">
@@ -184,6 +199,8 @@
       </div>
     </form>
 
+    <!-- a listaxe de pacientes só a ve o admin (o paciente ve só a súa ficha) -->
+    <template v-if="!soLectura">
     <!-- título da listaxe co botón para xerar o PDF da listaxe (filtrada) -->
     <TituloSeccion>
       <ClipboardList class="size-5" aria-hidden="true" /> Listaxe de pacientes
@@ -251,6 +268,7 @@
     </div>
     <p v-else-if="filtroActivo" class="pilula w-fit px-4 py-2">Ningún paciente coincide co filtro.</p>
     <p v-else class="pilula w-fit px-4 py-2">Non hai pacientes cargados.</p>
+    </template>
   </TarxetaPanel>
 </template>
 
@@ -267,7 +285,8 @@ import {
   savePaciente, 
   deletePaciente, 
   modifyPaciente, 
-  getPacienteByDni 
+  getPacienteByDni,
+  getMiPaciente // a ficha do paciente con sesión (rol paciente)
 } from "../api/pacientes.js";
 
 import {
@@ -278,7 +297,7 @@ import {
   alertaEliminar
 } from '../utils/alertas.js'
 import { generarPDF } from "../utils/pdf.js";
-import { Users, ClipboardList, Search, BrushCleaning, Printer, Pencil, Trash2 } from "lucide-vue-next";
+import { Users, ClipboardList, Search, BrushCleaning, Printer, Pencil, Trash2, Info } from "lucide-vue-next";
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import TituloSeccion from "./comun/TituloSeccion.vue";
 import CampoFormulario from "./comun/CampoFormulario.vue";
@@ -290,6 +309,12 @@ const cabeceiras = ["#", "DNI/NIE", "Apelido", "Nome", "Fecha nacemento", "Telef
 // NEW FIELD · STEP 6a/8
 // const cabeceiras = ["#", "DNI/NIE", "Apelido", "Nome", "Fecha nacemento", "Telefono", "Correo", "Dirección", "Provincia", "Municipio", "Alerxias", "Accións"];
 import { usePacienteStore } from "../store/pacienteStore.js";
+import { useauthStore } from "../store/authStore.js";
+
+// plan de roles: o paciente con sesión ve só a súa ficha, sen poder cambiala (o admin ve e xestiona todo)
+const authStore = useauthStore();
+const soLectura = computed(() => authStore.esPaciente);
+const AXUDA_LECTURA = "Para cambiar os teus datos, ponte en contacto coa clínica.";
 
 const pacientes = ref([]); //almacena la lista de pacientes e os seus cambios
 const provincias = ref([]); //almacena a lista de provincias e os seus cambios
@@ -383,6 +408,16 @@ onMounted(async() => {
   } catch (error) {
     console.error("Erro ao cargar as provincias:", error);
     alertaError("Non se puideron cargar as provincias. Contacte co administrador do sistema.");
+  }
+  // paciente: só a súa ficha (GET /api/pacientes/me); a lista de pacientes só a pode pedir o admin
+  if (soLectura.value) {
+    try {
+      await cargarNoFormulario(await getMiPaciente());
+    } catch (error) {
+      console.error("Erro ao cargar a ficha do paciente:", error);
+      alertaError("Non se puideron cargar os teus datos. Contacte coa clínica.");
+    }
+    return;
   }
   await cargarPacientes();
   await recuperarSeleccionado();

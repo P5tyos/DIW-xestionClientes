@@ -27,7 +27,16 @@
           <span id="etiqueta-paciente" class="text-sm font-semibold text-titulo">
             DNI paciente<span class="ml-0.5 text-perigo" aria-hidden="true">*</span>
           </span>
+          <!-- doctor: texto sen ligazón (non pode abrir Pacientes); o paciente cárgase co ✏️ da súa cita -->
+          <span
+            v-if="esDoctor"
+            class="campo-vidro flex h-11 items-center justify-center border border-borde bg-desactivado px-4 text-texto-desactivado md:h-10"
+            aria-labelledby="etiqueta-paciente"
+          >
+            {{ pacienteStore.dnipac || "—" }}
+          </span>
           <RouterLink
+            v-else
             to="/xestion-pacientes"
             class="campo-vidro flex h-11 items-center justify-center border border-borde bg-white px-4 text-acento underline hover:bg-acento-suave md:h-10"
             aria-labelledby="etiqueta-paciente"
@@ -79,7 +88,9 @@
         <!-- 🧹 do doctor: quita só o doctor do formulario, así a lista mostra as citas do paciente seleccionado.
              Desactivado mentres se edita unha cita: sen doctor non se podería gardar.
              (Baleirar todo o formulario faino o botón Limpiar, debaixo) -->
+        <!-- o doctor con sesión non o ve: el é sempre o doctor das súas citas -->
         <BotonAccion
+          v-if="!esDoctor"
           variante="icona"
           class="shrink-0 self-end"
           :disabled="editando"
@@ -105,19 +116,22 @@
             required
             :aria-invalid="erroData"
             :aria-describedby="erroData ? 'data-erro' : undefined"
+            :disabled="esDoctor && editando"
             :class="[clases, 'text-center']"
             @input="erroData = erroData && dataPasada"
           />
         </CampoFormulario>
         <CampoFormulario id="hora" etiqueta="Hora" obrigatorio class="md:w-32" v-slot="{ clases }">
-          <input id="hora" v-model="novaCita.hora" type="time" required :class="[clases, 'text-center']" />
+          <!-- doctor: data e hora serven de filtro, pero non se cambian ao editar unha cita -->
+          <input id="hora" v-model="novaCita.hora" type="time" required :disabled="esDoctor && editando" :class="[clases, 'text-center']" />
         </CampoFormulario>
         <CampoFormulario id="motivo" etiqueta="Motivo" obrigatorio class="md:flex-1" v-slot="{ clases }">
-          <input id="motivo" v-model="novaCita.motivo" type="text" required :class="clases" />
+          <!-- doctor: motivo e tarifa só os cambia o admin (o doctor só diagnóstico, tratamento e estado) -->
+          <input id="motivo" v-model="novaCita.motivo" type="text" required :disabled="esDoctor" :class="clases" />
         </CampoFormulario>
         <!-- tarifa en euros: cantidade, así que á dereita e con cifras do mesmo ancho (tabular-nums) -->
         <CampoFormulario id="tarifa" etiqueta="Tarifa (€)" class="md:w-32" v-slot="{ clases }">
-          <input id="tarifa" v-model="novaCita.tarifa" type="number" step="0.01" min="0" :class="[clases, 'text-right tabular-nums']" />
+          <input id="tarifa" v-model="novaCita.tarifa" type="number" step="0.01" min="0" :disabled="esDoctor" :class="[clases, 'text-right tabular-nums']" />
         </CampoFormulario>
         <CampoFormulario id="estado" etiqueta="Estado" class="md:w-40" v-slot="{ clases }">
           <select id="estado" v-model="novaCita.estado" :class="clases">
@@ -197,8 +211,9 @@
           </BotonAccion>
           <!-- REQ-027: Eliminar a cita cargada (✏️). Coma en Pacientes: só aparece editando, e a pregunta "Seguro…?"
                ten Cancelar marcado, así un clic sen querer non borra nada -->
+          <!-- só o admin pode eliminar citas (plan de roles; a API tamén o comproba) -->
           <BotonAccion
-            v-if="editando"
+            v-if="editando && esAdmin"
             variante="perigo"
             class="w-full md:w-27"
             title="Eliminar a cita"
@@ -258,7 +273,8 @@
           <legend class="sr-only">Opcións da lista de citas</legend>
           <label class="flex items-center gap-2 text-sm"><input v-model="ordenarPorData" type="checkbox" class="size-4 shrink-0 accent-acento" /> Ordenar por data (máis recentes primeiro)</label>
           <!-- marcado: a lista mostra todas as citas do sistema (todos os pacientes e doctores) -->
-          <label class="flex items-center gap-2 text-sm"><input v-model="mostrarTodas" type="checkbox" class="size-4 shrink-0 accent-acento" /> Mostrar todas as citas</label>
+          <!-- só para o admin (os demais só ven as súas citas) -->
+          <label v-if="esAdmin" class="flex items-center gap-2 text-sm"><input v-model="mostrarTodas" type="checkbox" class="size-4 shrink-0 accent-acento" /> Mostrar todas as citas</label>
           <label class="flex items-center gap-2 text-sm"><input v-model="mostrarBorradas" type="checkbox" class="size-4 shrink-0 accent-acento" /> Mostrar as citas borradas</label>
         </fieldset>
       </div>
@@ -296,8 +312,12 @@
               <!-- DNI do paciente só con "todas as citas" (se non, todas son do paciente do título) -->
               <td v-if="modoLista !== 'paciente'" class="border border-acento-claro p-3 text-center">{{ c.pacienteDNI }}</td>
               <!-- doctorId vén "populado" do backend: é o doctor enteiro, non só o _id -->
-              <td class="border border-acento-claro p-3">{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</td>
-              <td class="border border-acento-claro p-3">{{ c.doctorId?.espedoc }}</td>
+              <!-- doctor con sesión: o nome do paciente (vén do servidor) no sitio do doctor, que sería sempre el mesmo -->
+              <td v-if="esDoctor" class="border border-acento-claro p-3">{{ c.nomePaciente || "(paciente non atopado)" }}</td>
+              <template v-else>
+                <td class="border border-acento-claro p-3">{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</td>
+                <td class="border border-acento-claro p-3">{{ c.doctorId?.espedoc }}</td>
+              </template>
               <td class="border border-acento-claro p-3">{{ c.motivo }}</td>
               <td class="border border-acento-claro p-3">{{ c.estado }}</td>
               <td class="border border-acento-claro p-3">{{ c.diagnostico }}</td>
@@ -312,7 +332,7 @@
                   <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="editarCita(c)">
                     <Pencil class="size-4" aria-hidden="true" />
                   </BotonAccion>
-                  <BotonAccion variante="icona-perigo" title="Eliminar" :disabled="gardando" :aria-label="`Eliminar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="eliminarCita(c)">
+                  <BotonAccion v-if="esAdmin" variante="icona-perigo" title="Eliminar" :disabled="gardando" :aria-label="`Eliminar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="eliminarCita(c)">
                     <Trash2 class="size-4" aria-hidden="true" />
                   </BotonAccion>
                 </div>
@@ -333,6 +353,8 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from "vue";
 import { getCitas, saveCita, modifyCita, deleteCita } from "../api/citas.js";
 import { getPacienteByDni } from "../api/pacientes.js";
+import { getMiDoctor } from "../api/doctores.js";
+import { useauthStore } from "../store/authStore.js";
 import { usePacienteStore } from "../store/pacienteStore.js";
 import { useDoctorStore } from "../store/doctorStore.js";
 import { alertaExito, alertaError, alertaConfirmacion, alertaInfo, alertaEliminar } from "../utils/alertas.js";
@@ -346,11 +368,19 @@ import { generarXustificante } from "../utils/pdf.js";
 
 // cabeceiras da táboa (así o <th> escríbese unha soa vez); con "todas as citas" ou coas dun doctor
 // engádese a columna do DNI do paciente (nas dun paciente sobra: todas son súas)
+// O doctor con sesión ve "Paciente" (nome) no sitio de Doctor e Especialidade, que serían sempre os seus
 const cabeceiras = computed(() => [
   "Data", "Hora",
   ...(modoLista.value !== "paciente" ? ["DNI paciente"] : []),
-  "Doctor", "Especialidade", "Motivo", "Estado", "Diagnóstico", "Tratamiento", "Tarifa", "Accións",
+  ...(esDoctor.value ? ["Paciente"] : ["Doctor", "Especialidade"]),
+  "Motivo", "Estado", "Diagnóstico", "Tratamiento", "Tarifa", "Accións",
 ]);
+
+// plan de roles: o admin xestiona todas as citas; o doctor só as súas e só diagnóstico, tratamento e estado
+// (non crea nin elimina citas). A API comproba o mesmo: isto só adapta a páxina
+const authStore = useauthStore();
+const esAdmin = computed(() => authStore.esAdmin);
+const esDoctor = computed(() => authStore.esDoctor);
 
 // paciente e doctor seleccionados nas súas páxinas (Pinia): de aquí sae para quen e con quen é a cita
 const pacienteStore = usePacienteStore();
@@ -445,6 +475,8 @@ const citasLista = computed(() =>
 // por que non se pode gardar aínda ("" se xa se pode); móstrase como axuda sobre o botón
 const motivoNonGardar = computed(() => {
   if (gardando.value) return "Gardando…";
+  // o doctor non crea citas: só completa as súas (✏️)
+  if (esDoctor.value && !editando.value) return "Escolle unha cita da lista (✏️) para engadir o diagnóstico, o tratamento ou o estado";
   const falta = [];
   if (!pacienteStore.dnipac) falta.push("paciente (selecciónao en Pacientes)");
   if (!doctorStore._id) falta.push("doctor (selecciónao en Doctores)");
@@ -458,6 +490,15 @@ const motivoNonGardar = computed(() => {
 
 // ao abrir a páxina: carga as citas (paciente e doctor lense directamente dos stores)
 onMounted(async () => {
+  // doctor con sesión: el é o doctor do formulario (desde a súa ficha, GET /api/doctores/me) e non se cambia
+  if (esDoctor.value) {
+    try {
+      doctorStore.seleccionarDoctor(await getMiDoctor());
+    } catch (error) {
+      console.error("Erro ao cargar a ficha do doctor:", error);
+      alertaError("Non se puideron cargar os teus datos de doctor. Contacte coa clínica.");
+    }
+  }
   await cargarDatos();
 });
 
@@ -566,7 +607,9 @@ async function limpiarFormCita() {
   }
   baleirarCita();
   pacienteStore.limpiarPaciente();
-  doctorStore.limpiarDoctor();
+  if (!esDoctor.value) {
+    doctorStore.limpiarDoctor(); // o doctor con sesión segue sendo o doctor do formulario
+  }
 }
 
 // botóns 🗑️ (táboa) e Eliminar (formulario): elimina a cita da BD despois de confirmar (REQ-027).

@@ -82,10 +82,12 @@
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
+import { ref, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Menu, X, CircleUserRound, LogOut } from "lucide-vue-next";
 import { useauthStore } from "../store/authStore.js";
+import { usePacienteStore } from "../store/pacienteStore.js";
+import { useDoctorStore } from "../store/doctorStore.js";
 import { alertaConfirmacion } from "../utils/alertas.js";
 
 const authStore = useauthStore(); // sesión do usuario (token, dni, rol…)
@@ -94,7 +96,7 @@ const router = useRouter();
 const aberto = ref(false); // menú do móbil aberto ou pechado
 
 // as páxinas do menú (así o <li> escríbese unha soa vez)
-const ligazons = [
+const todasLigazons = [
   { ruta: "/", texto: "Inicio" },
   { ruta: "/servicios-medicos", texto: "Servicios Medicos" },  //step 3.1 add it to the navbar
   { ruta: "/tarifas", texto: "Tarifas" },
@@ -104,6 +106,15 @@ const ligazons = [
   { ruta: "/axenda", texto: "Axenda" },
   // "Sobre nós" está no pé de páxina (FooTer.vue), coma Aviso Legal
 ];
+
+// paso 6 do plan de roles: só as ligazóns que o usuario pode abrir. Os roles de cada páxina lense do router
+// (meta.roles), así menú e router nunca discrepan. Sen meta.roles = páxina pública (sempre visible)
+const ligazons = computed(() =>
+  todasLigazons.filter((ligazon) => {
+    const roles = router.resolve(ligazon.ruta).meta.roles;
+    return !roles || (authStore.estaAutenticado && roles.includes(authStore.rol));
+  })
+);
 
 // ao cambiar de páxina, o menú do móbil péchase só
 const ruta = useRoute();
@@ -116,6 +127,9 @@ async function pecharSesion() {
   const resposta = await alertaConfirmacion("Seguro que queres pechar a sesión?", "Pechar sesión");
   if (!resposta.isConfirmed) return;
   authStore.logout(); // borra a sesión do estado e do localStorage
+  // tamén o paciente e o doctor seleccionados (para Citas): o seguinte usuario non debe atopalos
+  usePacienteStore().limpiarPaciente();
+  useDoctorStore().limpiarDoctor();
   aberto.value = false; // pecha o menú do móbil
   router.push("/"); // volve a Inicio
 }
