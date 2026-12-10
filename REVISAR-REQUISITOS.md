@@ -38,7 +38,7 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 - [x] Persoa de proba **Doctor Paciente** (SC-003): ficha de paciente (DNI 11223344B) e de doutor (doctor.paciente@sanidadteis.com),
       conta con contrasinal `abc123`; co DNI entra coma paciente e co correo coma doutor (probado)
 
-## Plan de roles e autenticación (acordado o 10/12/2026; pasos 1-7 feitos, falta o 8: probas)
+## Plan de roles e autenticación (acordado o 10/12/2026; feito e probado)
 Base: o material do profe (`descarga Authenticacion/`: `autenticacion.js`, `doctores.rutas.js`, `doctores.js`,
 `index.js`, `NavBar.vue`, `XestionDoctores.vue`, `usuarios.rutas.js` e os PDF da UD9). O que se copia vai adaptado
 ao noso código (nomes en galego, estilo de vidro); os extras non se quitan.
@@ -80,9 +80,9 @@ ao noso código (nomes en galego, estilo de vidro); os extras non se quitan.
 5. [x] **Router** (10/12/2026): `meta: { roles: [...] }` nas rutas de xestión e comprobación no `router.beforeEach` que xa temos
        (sen sesión → Acceso; rol sen permiso → Inicio).
 6. [x] **Menú** (10/12/2026; ao pechar sesión tamén se baleiran o paciente e o doctor seleccionados): ligazóns de Pacientes, Doctores, Citas e Axenda visibles só para os roles con permiso.
-7. [x] **Páxinas** (10/12/2026, falta probalas no navegador co backend novo: paso 8): Pacientes de lectura para o paciente; "Os meus datos" para o doctor; Citas do doctor
+7. [x] **Páxinas** (10/12/2026): Pacientes de lectura para o paciente; "Os meus datos" para o doctor; Citas do doctor
        (doutor fixo, campos bloqueados, columna Paciente, sen "Mostrar todas" nin Eliminar).
-8. [ ] **Probar cada rol** cos usuarios de proba (admin, Doctor Paciente por DNI e por correo) e actualizar README e CLAUDE.md.
+8. [x] **Probar cada rol** (10/12/2026, no navegador co backend novo: sen sesión, admin, paciente e doctor; README con táboa de roles) cos usuarios de proba (admin, Doctor Paciente por DNI e por correo) e actualizar README e CLAUDE.md.
 
 ### Ter en conta
 - O admin segue sendo **admin** aínda que entre co DNI 99999999R (que tamén é a ficha de paciente de Greg Horvath).

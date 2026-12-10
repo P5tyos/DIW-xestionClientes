@@ -47,6 +47,18 @@ Al arrancar por primera vez, el servidor crea el usuario administrador si no exi
 "Doctor Paciente" solo existe en la base de datos de desarrollo: en otra base de datos hay que crear antes su ficha
 de paciente (DNI `11223344B`) y de doctor (ese correo) y después registrar la cuenta.
 
+## Roles y permisos
+
+La API comprueba el token (`Authorization: Bearer …`) y el rol con el middleware `backend/middleware/autenticacion.js`;
+el menú y el router solo ocultan lo que cada rol no puede usar.
+
+| Rol | Puede ver y hacer |
+|---|---|
+| Sin sesión / sin clasificar | Páginas públicas (Inicio, Servicios, Tarifas, Sobre nós, Aviso legal, Política) |
+| Paciente (entra con su DNI) | Su ficha en Pacientes, solo lectura ("para cambiar tus datos, contacta con la clínica") |
+| Doctor (entra con su correo) | Su ficha en Doctores; sus citas (solo diagnóstico, tratamiento y estado); Agenda |
+| Admin | Todo, incluido borrar citas y "Mostrar todas as citas" |
+
 ## Funcionalidades añadidas
 
 Además de los requisitos REQ-001 a REQ-030, la aplicación incluye (aprobado por el docente):
