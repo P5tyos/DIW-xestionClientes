@@ -29,7 +29,9 @@ router.get("/", permitirRoles("admin", "doctor", "paciente"), async (req, res) =
             filtro = { pacienteDNI: req.usuario.dniusu };
         }
         // lean(): obxectos simples (non documentos de mongoose), así podemos engadirlles o campo nomePaciente
-        const citas = await Cita.find(filtro).populate("doctorId").lean();
+        // o paciente só recibe do doutor o que ve na páxina (nome e especialidade), non o seu teléfono nin o seu correo
+        const camposDoctor = req.usuario.rol === "paciente" ? "nomedoc apeldoc espedoc" : "";
+        const citas = await Cita.find(filtro).populate("doctorId", camposDoctor).lean();
         // nomes dos pacientes destas citas nunha soa consulta (non unha por cita): DNI → "Nome Apelido"
         const dnis = [...new Set(citas.map((c) => c.pacienteDNI))];
         const pacientes = await Paciente.find({ dnipac: { $in: dnis } }, { dnipac: 1, nomepac: 1, apelpac: 1 }).lean();

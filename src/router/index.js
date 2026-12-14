@@ -11,6 +11,7 @@ import XestionCitas from "../components/XestionCitas.vue"
 import ServiciosMedicos from "../components/ServiciosMedicos.vue"
 import TariFas from "../components/TariFas.vue"
 import AxendaDia from "../components/AxendaDia.vue"
+import AreaPersoal from "../components/AreaPersoal.vue"
 import VistaAcceso from "../components/VistaAcceso.vue"
 import VistaRexistro from "../components/VistaRexistro.vue"
 import { useauthStore } from "../store/authStore.js"
@@ -27,11 +28,12 @@ const routes = [
     {path: '/tarifas', name: 'TariFas', component: TariFas, meta: { sesion: true }},
     {path: '/politica-privacidad', name: 'PoliticaPrivacidad', component: PoliticaPrivacidad},
     // páxinas de xestión: meta.roles = roles que poden entrar (plan de roles, paso 5). O menú usa a mesma lista
-    // paciente: só a súa ficha (de lectura); doctor: só a súa ficha e as súas citas; Citas do paciente: máis adiante
-    {path: '/xestion-pacientes', name: 'XestionPaciente', component: XestionPaciente, meta: { roles: ['admin', 'paciente'] }},
+    // paciente: Área persoal (os seus datos e as súas citas) e Axenda; doctor: a súa ficha, as súas citas e Axenda
+    {path: '/area-persoal', name: 'AreaPersoal', component: AreaPersoal, meta: { roles: ['paciente'] }},
+    {path: '/xestion-pacientes', name: 'XestionPaciente', component: XestionPaciente, meta: { roles: ['admin'] }},
     {path: '/xestion-doctores', name: 'XestionDoctores', component: XestionDoctores, meta: { roles: ['admin', 'doctor'] }},
     {path: '/xestion-citas', name: 'XestionCitas', component: XestionCitas, meta: { roles: ['admin', 'doctor'] }},
-    {path: '/axenda', name: 'AxendaDia', component: AxendaDia, meta: { roles: ['admin', 'doctor'] }},
+    {path: '/axenda', name: 'AxendaDia', component: AxendaDia, meta: { roles: ['admin', 'doctor', 'paciente'] }},
     {path: '/acceso', name: 'VistaAcceso', component: VistaAcceso},
     {path: '/rexistro', name: 'VistaRexistro', component: VistaRexistro},
     {path: '/maqueta', name: 'MaquetaVidro', component: MaquetaVidro}, // proba do estilo vidro líquido (sen ligazón no menú)

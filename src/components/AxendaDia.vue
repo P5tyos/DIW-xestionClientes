@@ -90,11 +90,12 @@
               <td class="border border-acento-claro p-3 text-center">
                 {{ c.hora }}
               </td>
-              <td class="border border-acento-claro p-3 text-center">
+              <!-- DNI e nome: o paciente non os ve (todas as citas son súas) -->
+              <td v-if="!authStore.esPaciente" class="border border-acento-claro p-3 text-center">
                 {{ c.pacienteDNI }}
               </td>
               <!-- nome do paciente: vén xa en cada cita (o servidor engádeo: c.nomePaciente) -->
-              <td class="border border-acento-claro p-3">{{ nomePaciente(c) }}</td>
+              <td v-if="!authStore.esPaciente" class="border border-acento-claro p-3">{{ nomePaciente(c) }}</td>
               <td class="border border-acento-claro p-3">
                 {{
                   c.doctorId
@@ -121,6 +122,9 @@ import TituloSeccion from "./comun/TituloSeccion.vue";
 import BotonAccion from "./comun/BotonAccion.vue";
 import { ChevronLeft, ChevronRight, Printer } from "lucide-vue-next";
 import { generarPDF } from "../utils/pdf.js";
+import { useauthStore } from "../store/authStore.js";
+
+const authStore = useauthStore(); // o rol: o paciente ve só as súas citas (fíltraas o servidor)
 
 // unha data de JS → texto "AAAA-MM-DD" (o formato de fecha)
 function aTexto(d) {
@@ -156,7 +160,10 @@ function nomeDia(data) {
   });
 }
 
-const cabeceiras = ["Hora", "DNI paciente", "Paciente", "Doctor", "Motivo", "Estado"];
+// cabeceiras da táboa e do PDF; para o paciente, sen DNI nin nome (serían sempre os seus)
+const cabeceiras = authStore.esPaciente
+  ? ["Hora", "Doctor", "Motivo", "Estado"]
+  : ["Hora", "DNI paciente", "Paciente", "Doctor", "Motivo", "Estado"];
 
 const citas = ref([]); // todas as citas (como tarifas en TariFas.vue)
 const dataEscollida = ref(hoxe); // a memoria do filtro: ao entrar, hoxe
@@ -169,6 +176,14 @@ watch(dataEscollida, (valor) => {
 // ao abrir a páxina: pedimos as citas (como en TariFas.vue)
 onMounted(async () => {
   citas.value = await getCitas();
+  // o paciente ten poucas citas: en vez de hoxe (case sempre baleiro) ábrese na súa próxima cita, se hai algunha
+  if (authStore.esPaciente) {
+    const proximas = citas.value
+      .filter((c) => c.fecha >= hoxe && c.estado !== "borrada" && c.estado !== "cancelada")
+      .map((c) => c.fecha)
+      .sort();
+    if (proximas.length > 0) dataEscollida.value = proximas[0];
+  }
 });
 
 // nome do paciente da cita (vén do servidor en cada cita); se o paciente xa non existe, avisámolo
@@ -192,8 +207,7 @@ function exportarCitas() {
     cabeceiras,
     citasDoDia.value.map((c) => [
       c.hora,
-      c.pacienteDNI,
-      nomePaciente(c),
+      ...(authStore.esPaciente ? [] : [c.pacienteDNI, nomePaciente(c)]), // as mesmas columnas ca a táboa
       c.doctorId
         ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}`
         : "(doctor eliminado)",

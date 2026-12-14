@@ -18,7 +18,7 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 ## Citas
 - [x] REQ-027: **eliminar** citas desde a páxina (🗑️ en cada fila e "Eliminar" no formulario, con confirmación) — 09/12/2026
 - O estado **Borrada** queda (é un extra noso: os extras non se quitan)
-- [ ] **Máis adiante:** o borrado de citas só para o **admin** (ver "Plan de roles" abaixo, paso 3).
+- [x] O borrado de citas só para o **admin** (ver "Plan de roles" abaixo, paso 3) — 10/12/2026.
       O profe dixo ata agora que unha cita non se borra porque é unha proba; o requisito REQ-027 di o contrario
 
 ## Contido e datos
@@ -47,22 +47,26 @@ ao noso código (nomes en galego, estilo de vidro); os extras non se quitan.
 | | Sen sesión | Sen clasificar (`""`) | Paciente | Doctor | Admin |
 |---|---|---|---|---|---|
 | Páxinas públicas (Inicio, Servizos, Tarifas, Sobre nós, Aviso, Política) | si | si | si | si | si |
-| **Pacientes** | non (ligazón oculta) | non | **só a súa ficha, de lectura** | non (ligazón oculta) | todo |
+| **Área persoal** (14/12/2026) | non | non | **os seus datos e as súas citas, de lectura** | non (entra co DNI para vela) | non |
+| **Pacientes** | non (ligazón oculta) | non | non (ligazón oculta) | non (ligazón oculta) | todo |
 | **Doctores** | non | non | non (ligazón oculta) | **só a súa ficha ("Os meus datos")** | todo |
-| **Citas** | non | non | as súas (**máis adiante**, deixar sitio) | as súas | todas |
-| **Axenda** | non | non | non | si | si |
+| **Citas** | non | non | non (están na Área persoal) | as súas | todas |
+| **Axenda** | non | non | só as súas citas | si | si |
 
 ### Detalles por rol
 - **Sen sesión e sen clasificar:** as ligazóns de xestión ocúltanse e as páxinas redirixen a Acceso (sen sesión) ou a Inicio.
-- **Paciente → Pacientes:** a súa ficha cargada no formulario, **todos os campos desactivados**, sen Gardar / Limpiar /
-  Eliminar / 🔍 nin táboa. En cada campo a axuda: *"Para cambiar os teus datos, ponte en contacto coa clínica."*
+- **Paciente → Área persoal** (acordado na clase, 14/12/2026; substitúe a ficha de lectura en Pacientes): os seus datos
+  nunha lista `dl` e, debaixo, unha tarxeta por cita (data, hora, doutor, especialidade, estado, tarifa, diagnóstico e
+  tratamento), da máis recente á máis antiga, sen as borradas. Pacientes, Doctores e Citas quedan ocultas.
+  Serve tamén para as citas persoais dun doctor: entra co seu DNI (precisa ficha de paciente con ese DNI).
+- **Paciente → Axenda:** só as súas citas, sen as columnas DNI e Paciente; ábrese na súa próxima cita.
+- **Sesión** (14/12/2026): remata ao pechar a pestana (`sessionStorage`) ou ás 8 h (péchase soa e vai a Acceso).
 - **Doctor → Doctores:** tarxeta "Os meus datos" (lista `dl`, só lectura), coma na solución do profe.
 - **Doctor → Citas:**
   - cárgase **el mesmo como doutor** automaticamente (desde o seu token); o 🧹 do doutor non se ve e non se pode cambiar;
   - a lista mostra **só as súas citas**; ✏️ carga a cita **co seu paciente** (así escolle o paciente);
   - **só pode cambiar Diagnóstico, Tratamento e Estado** (o resto de campos desactivados);
   - na lista, a columna "Doctor" pasa a ser **"Paciente" co nome** do paciente.
-- **Paciente → Citas (máis adiante):** as súas citas, coa columna **"Doctor"** (xa vén co nome do doutor).
 - **"Mostrar todas as citas"** (en Opcións): **só para o admin**.
 - **Eliminar citas** (🗑️ e "Eliminar"): **só para o admin**, oculto para os demais e rexeitado pola API.
 
@@ -73,7 +77,7 @@ ao noso código (nomes en galego, estilo de vidro); os extras non se quitan.
 3. [x] **Protexer as rutas da API** (10/12/2026, probado con cada rol; un doctor tamén pode ver un paciente polo DNI se ten unha cita con el):
        - pacientes: `GET /me` para o paciente (polo DNI do token); o resto só admin;
        - doctores: `GET /me` para o doctor (polo correo do token); o resto só admin;
-       - citas: `GET` filtrado segundo o rol (doctor → as súas; paciente → as súas, máis adiante; admin → todas);
+       - citas: `GET` filtrado segundo o rol (doctor → as súas; paciente → as súas, e do doutor só o nome e a especialidade; admin → todas);
          `PUT` do doctor só nas súas citas e só `diagnostico`, `tratamiento`, `estado`; `DELETE` só admin.
 4. [x] **Nome do paciente nas citas** (10/12/2026; Axenda xa o usa, xa non pide a lista de pacientes): `GET /api/citas` engade `nomePaciente` a cada cita (unha consulta máis aos pacientes;
        o modelo non cambia). Fai falta porque o doctor xa non poderá pedir a lista de pacientes; tamén o usa Axenda.

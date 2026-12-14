@@ -102,7 +102,7 @@ async function handleLogin() {
       throw new Error("Non se recibiu un token de autenticación válido.");
     }
 
-    // garda a sesión (tamén no localStorage: segue despois de F5)
+    // garda a sesión (tamén no sessionStorage: segue despois de F5, remata ao pechar a pestana)
     authStore.setAuthData({
       dniusu: data.dniusu,
       mailusu: data.mailusu,

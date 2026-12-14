@@ -21,4 +21,37 @@
 <script setup>
 import NavBar from './components/NavBar.vue'
 import FooTer from './components/FooTer.vue'
+import { watch, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useauthStore, caducidadeToken } from './store/authStore.js'
+import { alertaInfo } from './utils/alertas.js'
+
+const authStore = useauthStore()
+const router = useRouter()
+
+// fin da sesión ás 8 h aínda que non se cambie de páxina: os datos médicos non quedan á vista.
+// (o router tamén o comproba en cada cambio de páxina; o primeiro que o detecta pecha a sesión e avisa)
+let temporizador = null
+
+// se o token xa caducou: pecha a sesión, vai a Acceso e avisa
+function pecharSeCaducou() {
+  if (!authStore.comprobarCaducidade()) return
+  router.push('/acceso')
+  alertaInfo('A túa sesión caducou. Volve iniciar sesión.', 'Sesión caducada')
+}
+
+// ao iniciar sesión (ou ao abrir a app cunha sesión gardada) prográmase o aviso para o momento exacto; ao pechala, anúlase
+watch(() => authStore.token, (token) => {
+  clearTimeout(temporizador)
+  if (token) {
+    temporizador = setTimeout(pecharSeCaducou, Math.max(0, caducidadeToken(token) - Date.now()))
+  }
+}, { immediate: true })
+
+// co ordenador en suspensión o temporizador para: ao volver á pestana comprobámolo outra vez
+onMounted(() => document.addEventListener('visibilitychange', pecharSeCaducou))
+onUnmounted(() => {
+  document.removeEventListener('visibilitychange', pecharSeCaducou)
+  clearTimeout(temporizador)
+})
 </script>

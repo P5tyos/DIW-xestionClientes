@@ -56,9 +56,12 @@ el menú y el router solo ocultan lo que cada rol no puede usar.
 |---|---|
 | Sin sesión | Páginas públicas (Inicio, Servicios sin precios, Sobre nós, Aviso legal, Política) |
 | Cualquier sesión (también sin clasificar) | Además, Tarifas y los precios "A partir de" en Servicios |
-| Paciente (entra con su DNI) | Su ficha en Pacientes, solo lectura ("para cambiar tus datos, contacta con la clínica") |
+| Paciente (entra con su DNI) | **Área persoal**: sus datos y sus citas (con diagnóstico, tratamiento y tarifa), solo lectura; Agenda con sus citas |
 | Doctor (entra con su correo) | Su ficha en Doctores; sus citas (solo diagnóstico, tratamiento y estado); Agenda |
 | Admin | Todo, incluido borrar citas y "Mostrar todas as citas" |
+
+La sesión dura 8 horas como máximo (al caducar se cierra sola y vuelve a Acceso) y termina al cerrar la pestaña (`sessionStorage`).
+Un doctor que también es paciente ve sus citas personales entrando con su DNI.
 
 ## Funcionalidades añadidas
 
