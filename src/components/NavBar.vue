@@ -111,7 +111,8 @@ const todasLigazons = [
 // (meta.roles), así menú e router nunca discrepan. Sen meta.roles = páxina pública (sempre visible)
 const ligazons = computed(() =>
   todasLigazons.filter((ligazon) => {
-    const roles = router.resolve(ligazon.ruta).meta.roles;
+    const { roles, sesion } = router.resolve(ligazon.ruta).meta;
+    if (sesion && !authStore.estaAutenticado) return false; // meta.sesion: só con sesión (calquera rol)
     return !roles || (authStore.estaAutenticado && roles.includes(authStore.rol));
   })
 );

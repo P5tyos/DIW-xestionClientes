@@ -102,8 +102,11 @@ import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import { servizos, especialidades } from "../data/servizos.js"; //step 4.2 tell this file, where the data lives
 import { ref, reactive, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { obtenerTarifas } from "../api/tarifas.js";
+import { useauthStore } from "../store/authStore.js";
 import BotonAccion from "./comun/BotonAccion.vue"; //step 6.1 inport a commun element
 import { X, Check, Eye, HeartPulse, ScanFace, Bone, Brain, Stethoscope } from "lucide-vue-next";
+
+const authStore = useauthStore(); // só con sesión iniciada se ven os prezos
 
 // todas as tarxetas da páxina nunha lista: os servizos e despois as especialidades (REQ-004)
 const tarxetas = [...servizos, ...especialidades];
@@ -156,6 +159,8 @@ onBeforeUnmount(() => vixia?.disconnect());
 
 // ao entrar na páxina pedimos as tarifas; se fallan non avisamos: só non se ven os prezos
 onMounted(async () => {
+  // as tarifas só se ven con sesión iniciada: sen ela non se piden e non se mostra o prezo "A partir de"
+  if (!authStore.estaAutenticado) return;
   try {
     tarifas.value = await obtenerTarifas();
   } catch (error) {

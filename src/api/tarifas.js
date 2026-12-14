@@ -1,6 +1,7 @@
 //step 3: create this file. 
 
 import axios from 'axios'
+import { configAutenticacion } from "./autenticacion.js"; // as tarifas precisan sesión iniciada (token)
 
 //direccion de nuestra API. this is where the data is coming from
 const URL = 'http://localhost:3000/api/tarifas'
@@ -9,7 +10,7 @@ const URL = 'http://localhost:3000/api/tarifas'
 export async function obtenerTarifas() {   //this line is an async function that will return a promise. 
     //async function definition: 
     
-    const respuesta = await axios.get(URL)   //here axios goes to the url specified and gets all the data. 
+    const respuesta = await axios.get(URL, configAutenticacion())   //here axios goes to the url specified and gets all the data. 
     //The await keyword is used to wait for the promise to resolve before continuing.
     
     return respuesta.data.tarifas  // we are only returning the tarifas data by selcting the name of that array (.tarifas).

@@ -54,7 +54,8 @@ el menú y el router solo ocultan lo que cada rol no puede usar.
 
 | Rol | Puede ver y hacer |
 |---|---|
-| Sin sesión / sin clasificar | Páginas públicas (Inicio, Servicios, Tarifas, Sobre nós, Aviso legal, Política) |
+| Sin sesión | Páginas públicas (Inicio, Servicios sin precios, Sobre nós, Aviso legal, Política) |
+| Cualquier sesión (también sin clasificar) | Además, Tarifas y los precios "A partir de" en Servicios |
 | Paciente (entra con su DNI) | Su ficha en Pacientes, solo lectura ("para cambiar tus datos, contacta con la clínica") |
 | Doctor (entra con su correo) | Su ficha en Doctores; sus citas (solo diagnóstico, tratamiento y estado); Agenda |
 | Admin | Todo, incluido borrar citas y "Mostrar todas as citas" |

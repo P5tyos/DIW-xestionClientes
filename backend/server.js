@@ -9,6 +9,7 @@ import citasRutas from './rutas/citas.rutas.js';
 import bcrypt from "bcrypt";
 import Usuario from "./modelos/Usuario.js";
 import authRutas from "./rutas/usuario.rutas.js"
+import { autenticar } from "./middleware/autenticacion.js";
 
 //creamos la aplicación de express
 const app = express()
@@ -59,7 +60,8 @@ app.get('/api/especialidades', (req, res) => {
 
 // XXXXXXXXXX step1: create tarifas.json step2: this step: load in the data from Json and transform it into a JS object XXXXXXXXXXXX
 //ruta de la api para obtener TARIFAS
-app.get('/api/tarifas', (req, res) => {
+// precisa sesión iniciada (calquera rol): as tarifas non son públicas (decisión do alumno)
+app.get('/api/tarifas', autenticar, (req, res) => {
     console.log('Petición recibida')
     //leemos el fichero Json
         const datos = fs.readFileSync(

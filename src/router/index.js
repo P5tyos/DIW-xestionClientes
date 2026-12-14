@@ -23,7 +23,8 @@ const routes = [
     {path: '/sobrenos', name: 'SobreNos', component: SobreNos},
     {path: '/avisolegal', name: 'AvisoLegal', component: AvisoLegal},
     {path: '/servicios-medicos', name: 'ServiciosMedicos', component: ServiciosMedicos}, //step 2 add it to the path. next inster into navBar
-    {path: '/tarifas', name: 'TariFas', component: TariFas},
+    // meta.sesion: precisa sesión iniciada, con calquera rol (as tarifas non son públicas)
+    {path: '/tarifas', name: 'TariFas', component: TariFas, meta: { sesion: true }},
     {path: '/politica-privacidad', name: 'PoliticaPrivacidad', component: PoliticaPrivacidad},
     // páxinas de xestión: meta.roles = roles que poden entrar (plan de roles, paso 5). O menú usa a mesma lista
     // paciente: só a súa ficha (de lectura); doctor: só a súa ficha e as súas citas; Citas do paciente: máis adiante
@@ -51,6 +52,7 @@ router.beforeEach((to) => {
     if (authStore.comprobarCaducidade()) {
         alertaInfo("A túa sesión caducou. Volve iniciar sesión.", "Sesión caducada");
     }
+    if (to.meta.sesion && !authStore.estaAutenticado) return { name: 'VistaAcceso' }; // páxina só con sesión
     if (!to.meta.roles) return true; // páxina pública
     if (!authStore.estaAutenticado) return { name: 'VistaAcceso' };
     if (!to.meta.roles.includes(authStore.rol)) return { name: 'IniCio' };
