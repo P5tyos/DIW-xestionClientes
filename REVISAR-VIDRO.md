@@ -29,7 +29,7 @@ hover or load data, so these points were not seen. Tick each one when checked.
 ## Axenda
 - [ ] The 5 day cards show the real counts; the chosen day has the thick green border.
 - [ ] Day cards and ‹ › arrows react on hover and press.
-- [ ] Table with data on the cream pill; PDF works.
+- [ ] Table with data on the cream pill (the PDF was tested on 14/12/2026, as patient and as doctor).
 - [ ] Phone: date field and PDF button (PDF moves under the date when there is no room).
 
 ## Tarifas
@@ -37,7 +37,7 @@ hover or load data, so these points were not seen. Tick each one when checked.
 
 ## Servicios médicos
 - [ ] Open a card: the **details panel** (cream pill) appears under its row, the open card gets the **green border**.
-- [ ] "A partir de X €" shows (dark green now) when tarifas load; hidden for Receta.
+- [ ] "A partir de X €" shows (dark green now) when tarifas load and you are logged in; hidden for visitors and specialties.
 - [ ] ✕ closes the panel and returns focus to the card.
 - [ ] Hover lift and bigger shadow on the cards; entrance animation on arrival and when scrolling, **without flicker**.
 
@@ -57,8 +57,8 @@ All five can be opened without the backend from the **Alertas** box on the hidde
 - [ ] Delete popup: red "Eliminar" gel, "Cancelar" focused (Enter cancels).
 
 ## Decisions still open
-- [ ] **NotFound:** the 404 image has a white background (white rectangle on the cream pill). Use a transparent version?
-- [ ] **Aviso legal** is empty: write its content.
+- [x] **NotFound:** new 404 image in the site's colours (14/12/2026).
+- [x] **Aviso legal**: content written (09/12/2026).
 - [ ] **Teacher:** approve the changes to `GUIA-ESTILO.md` (button shadows, pill shapes, cream colours, new radii).
 - [ ] **Skill:** upload the updated `liquid-glass-ui` SKILL.md (pressed state, cream, light direction) in Claude settings,
       or the next sync may overwrite it.

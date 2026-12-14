@@ -5,8 +5,8 @@
       <div class="pilula flex flex-col items-center gap-4 p-4 text-center md:p-8">
         <h1 class="text-2xl font-semibold text-titulo">A páxina que buscas non se encontra.</h1>
         <p>Por favor, comproba a URL ou volve á páxina de inicio.</p>
-        <!-- a imaxe ocupa como moito 384 px (max-w-sm) e encolle no móbil -->
-        <img src="../assets/404.png" alt="404 Not Found" class="w-full max-w-sm" />
+        <!-- a imaxe ocupa como moito 384 px (max-w-sm) e encolle no móbil; esquinas redondeadas coma os paneis -->
+        <img src="../assets/404.png" alt="404 Not Found" class="w-full max-w-sm rounded-2xl" />
         <!-- o texto di "volve á páxina de inicio": aquí está a forma de facelo -->
         <BotonAccion to="/">Volver ao inicio</BotonAccion>
       </div>
