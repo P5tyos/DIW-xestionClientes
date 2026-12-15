@@ -46,15 +46,16 @@
           </RouterLink>
         </div>
 
-        <!-- 🧹 do paciente: quita só o paciente do formulario, así a lista de abaixo mostra todas as citas do doctor seleccionado.
-             Desactivado mentres se edita unha cita: sen paciente non se podería gardar -->
+        <!-- 🧹 do paciente: quita só o paciente do formulario, así a lista de abaixo mostra todas as citas do doctor seleccionado
+             (o doctor remata cun paciente e pasa ao seguinte). Se hai unha cita cargada, péchase tamén (quitarPaciente).
+             Desactivado só se non hai paciente que quitar -->
         <BotonAccion
           variante="icona"
           class="shrink-0 self-end"
-          :disabled="editando"
+          :disabled="!pacienteStore.dnipac"
           title="Quitar o paciente (ver todas as citas do doctor)"
           aria-label="Quitar o paciente do formulario"
-          @click="pacienteStore.limpiarPaciente()"
+          @click="quitarPaciente"
         >
           <BrushCleaning class="size-5" aria-hidden="true" />
         </BotonAccion>
@@ -271,7 +272,6 @@
           class="pilula absolute top-full right-0 z-10 mt-2 flex w-72 flex-col gap-3 p-4 backdrop-blur-md"
         >
           <legend class="sr-only">Opcións da lista de citas</legend>
-          <label class="flex items-center gap-2 text-sm"><input v-model="ordenarPorData" type="checkbox" class="size-4 shrink-0 accent-acento" /> Ordenar por data (máis recentes primeiro)</label>
           <!-- marcado: a lista mostra todas as citas do sistema (todos os pacientes e doctores) -->
           <!-- só para o admin (os demais só ven as súas citas) -->
           <label v-if="esAdmin" class="flex items-center gap-2 text-sm"><input v-model="mostrarTodas" type="checkbox" class="size-4 shrink-0 accent-acento" /> Mostrar todas as citas</label>
@@ -305,39 +305,58 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="c in citasLista" :key="c._id" class="bg-white">
-              <!-- datas e horas centradas; o texto á esquerda -->
-              <td class="border border-acento-claro p-3 text-center">{{ formatearData(c.fecha) }}</td>
-              <td class="border border-acento-claro p-3 text-center">{{ c.hora }}</td>
-              <!-- DNI do paciente só con "todas as citas" (se non, todas son do paciente do título) -->
-              <td v-if="modoLista !== 'paciente'" class="border border-acento-claro p-3 text-center">{{ c.pacienteDNI }}</td>
-              <!-- doctorId vén "populado" do backend: é o doctor enteiro, non só o _id -->
-              <!-- doctor con sesión: o nome do paciente (vén do servidor) no sitio do doctor, que sería sempre el mesmo -->
-              <td v-if="esDoctor" class="border border-acento-claro p-3">{{ c.nomePaciente || "(paciente non atopado)" }}</td>
-              <template v-else>
-                <td class="border border-acento-claro p-3">{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</td>
-                <td class="border border-acento-claro p-3">{{ c.doctorId?.espedoc }}</td>
-              </template>
-              <td class="border border-acento-claro p-3">{{ c.motivo }}</td>
-              <td class="border border-acento-claro p-3">{{ c.estado }}</td>
-              <td class="border border-acento-claro p-3">{{ c.diagnostico }}</td>
-              <td class="border border-acento-claro p-3">{{ c.tratamiento }}</td>
-              <!-- cantidade: á dereita e con cifras do mesmo ancho -->
-              <td class="border border-acento-claro p-3 text-right tabular-nums">{{ formatearTarifa(c.tarifa) }}</td>
-              <!-- p-1.5: a metade de marxe ca as outras celas, para que o botón non faga as filas tan altas -->
-              <td class="border border-acento-claro p-1.5">
-                <!-- ✏️ carga a cita no formulario para editala; 🗑️ elimínaa (REQ-027, pedindo confirmación).
-                     O estado "Borrada" segue existindo: sirve para marcar unha cita sen borrala de verdade -->
-                <div class="flex justify-center gap-2">
-                  <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="editarCita(c)">
-                    <Pencil class="size-4" aria-hidden="true" />
-                  </BotonAccion>
-                  <BotonAccion v-if="esAdmin" variante="icona-perigo" title="Eliminar" :disabled="gardando" :aria-label="`Eliminar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="eliminarCita(c)">
-                    <Trash2 class="size-4" aria-hidden="true" />
-                  </BotonAccion>
-                </div>
-              </td>
-            </tr>
+            <!-- filas: as citas e, no seu sitio, a liña "Hoxe" (enriba as que aínda non chegaron, debaixo as pasadas) -->
+            <template v-for="fila in filasTaboa" :key="fila.cita?._id ?? 'hoxe'">
+              <tr v-if="fila.hoxe">
+                <!-- unha cela que ocupa toda a fila, co texto no medio entre dúas liñas
+                     (no móbil a táboa é máis ancha ca a pantalla: hai que desprazala para velo) -->
+                <td :colspan="cabeceiras.length" class="border border-acento-claro bg-acento-suave px-3 py-1.5">
+                  <div class="flex items-center gap-3 font-semibold text-titulo">
+                    <span class="h-0.5 flex-1 rounded bg-acento" aria-hidden="true"></span>
+                    <span class="whitespace-nowrap">{{ textoAgora }}</span>
+                    <span class="h-0.5 flex-1 rounded bg-acento" aria-hidden="true"></span>
+                  </div>
+                </td>
+              </tr>
+              <tr v-else v-for="c in [fila.cita]" :key="c._id" class="bg-white">
+                <!-- datas e horas centradas; o texto á esquerda -->
+                <td class="border border-acento-claro p-3 text-center">{{ formatearData(c.fecha) }}</td>
+                <td class="border border-acento-claro p-3 text-center">{{ c.hora }}</td>
+                <!-- DNI do paciente só con "todas as citas" (se non, todas son do paciente do título) -->
+                <td v-if="modoLista !== 'paciente'" class="border border-acento-claro p-3 text-center">{{ c.pacienteDNI }}</td>
+                <!-- doctorId vén "populado" do backend: é o doctor enteiro, non só o _id -->
+                <!-- doctor con sesión: o nome do paciente (vén do servidor) no sitio do doctor, que sería sempre el mesmo -->
+                <td v-if="esDoctor" class="border border-acento-claro p-3">{{ c.nomePaciente || "(paciente non atopado)" }}</td>
+                <template v-else>
+                  <td class="border border-acento-claro p-3">{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</td>
+                  <td class="border border-acento-claro p-3">{{ c.doctorId?.espedoc }}</td>
+                </template>
+                <td class="border border-acento-claro p-3">{{ c.motivo }}</td>
+                <td class="border border-acento-claro p-3">{{ c.estado }}</td>
+                <!-- textos longos: unha liña con "…"; un clic ábreos enteiros (TextoPregable). min-w-30: a columna mide como mínimo 120 px (así a táboa do admin, con todas as columnas, aínda cabe) -->
+                <td class="border border-acento-claro p-3">
+                  <div class="min-w-30"><TextoPregable v-if="c.diagnostico" :texto="c.diagnostico" :nome="`Diagnóstico da cita do ${formatearData(c.fecha)} ás ${c.hora}`" /></div>
+                </td>
+                <td class="border border-acento-claro p-3">
+                  <div class="min-w-30"><TextoPregable v-if="c.tratamiento" :texto="c.tratamiento" :nome="`Tratamento da cita do ${formatearData(c.fecha)} ás ${c.hora}`" /></div>
+                </td>
+                <!-- cantidade: á dereita e con cifras do mesmo ancho -->
+                <td class="border border-acento-claro p-3 text-right tabular-nums">{{ formatearTarifa(c.tarifa) }}</td>
+                <!-- p-1.5: a metade de marxe ca as outras celas, para que o botón non faga as filas tan altas -->
+                <td class="border border-acento-claro p-1.5">
+                  <!-- ✏️ carga a cita no formulario para editala; 🗑️ elimínaa (REQ-027, pedindo confirmación).
+                       O estado "Borrada" segue existindo: sirve para marcar unha cita sen borrala de verdade -->
+                  <div class="flex justify-center gap-2">
+                    <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="editarCita(c)">
+                      <Pencil class="size-4" aria-hidden="true" />
+                    </BotonAccion>
+                    <BotonAccion v-if="esAdmin" variante="icona-perigo" title="Eliminar" :disabled="gardando" :aria-label="`Eliminar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="eliminarCita(c)">
+                      <Trash2 class="size-4" aria-hidden="true" />
+                    </BotonAccion>
+                  </div>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -364,7 +383,9 @@ import TituloSeccion from "./comun/TituloSeccion.vue";
 import CampoFormulario from "./comun/CampoFormulario.vue";
 import BotonAccion from "./comun/BotonAccion.vue";
 import CaixaErros from "./comun/CaixaErros.vue";
+import TextoPregable from "./TextoPregable.vue"; // diagnóstico e tratamento da táboa, pregables
 import { generarXustificante } from "../utils/pdf.js";
+import { useAgora, filasConHoxe } from "../utils/agora.js"; // a liña "Hoxe" da lista
 
 // cabeceiras da táboa (así o <th> escríbese unha soa vez); con "todas as citas" ou coas dun doctor
 // engádese a columna do DNI do paciente (nas dun paciente sobra: todas son súas)
@@ -395,7 +416,6 @@ const gardando = ref(false); // bloquea Gardar mentres se envía a cita
 const editando = ref(false); // true cando hai unha cita cargada (✏️): Gardar modifícaa en vez de crear outra
 // checkbox "Ordenar por data": true = a lista vai da cita máis afastada no futuro á máis antiga, co separador "Hoxe"
 // (o separador "Hoxe" engádese despois)
-const ordenarPorData = ref(true); // REQ-026: por defecto da máis recente á máis antiga (caixa marcada)
 const mostrarTodas = ref(false); // true = a táboa mostra todas as citas do sistema, non só as do paciente seleccionado
 const mostrarBorradas = ref(false); // filtrar step 2.1 variable for the checkbox =>  true = a táboa tamén mostra as citas borradas 
 
@@ -403,7 +423,7 @@ const mostrarBorradas = ref(false); // filtrar step 2.1 variable for the checkbo
 const opcionsAbertas = ref(false); // true = o panel está aberto
 const caixaOpcions = ref(null);    // o botón Opcións e o seu panel (para pechalo cun clic fóra)
 // cantas opcións están marcadas (móstrase no botón: "Opcións (1)")
-const opcionsActivas = computed(() => [ordenarPorData.value, mostrarTodas.value, mostrarBorradas.value].filter(Boolean).length);
+const opcionsActivas = computed(() => [mostrarTodas.value, mostrarBorradas.value].filter(Boolean).length);
 
 // campos da cita que se editan no formulario
 const CAMPOS = ["fecha", "hora", "motivo", "estado", "diagnostico", "tratamiento", "tarifa"];
@@ -460,17 +480,17 @@ const citasLista = computed(() =>
       (modoLista.value === "paciente" && c.pacienteDNI === pacienteStore.dnipac) ||
       (modoLista.value === "doctor" && c.doctorId?._id === doctorStore._id)
     )
-    // "Ordenar por data" marcado: da máis afastada no futuro á máis antiga; sen marcar: da máis antiga á máis nova
-    .sort((a, b) =>
-      ordenarPorData.value
-        ? (b.fecha + b.hora).localeCompare(a.fecha + a.hora)
-        : (a.fecha + a.hora).localeCompare(b.fecha + b.hora)
-    )
+    // sempre da máis afastada no futuro á máis antiga (REQ-026; antes había unha caixa para cambiar a orde)
+    .sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora))
     // filtro do formulario: só o día escollido e, se hai hora, desde esa hora ("14:00" → 14:00, 14:30…).
     // Compárase como texto: vale porque as datas son "AAAA-MM-DD" e as horas "HH:MM"
     .filter((c) => !filtroData.value || (c.fecha === novaCita.fecha && (!novaCita.hora || c.hora >= novaCita.hora)))
     .filter((c) => mostrarBorradas.value || c.estado !== "borrada")  // filter step 2.2 goes through a list and keeps only the items that pass a test. now incl. the new variable too
 );
+
+// a hora actual (para a liña "Hoxe") e as filas da táboa con esa liña no seu sitio
+const { agora: agoraTexto, textoAgora } = useAgora(); // (agora xa é o nome da data de hoxe, máis arriba)
+const filasTaboa = computed(() => filasConHoxe(citasLista.value, agoraTexto.value));
 
 // por que non se pode gardar aínda ("" se xa se pode); móstrase como axuda sobre o botón
 const motivoNonGardar = computed(() => {
@@ -596,6 +616,18 @@ async function editarCita(cita) {
   editando.value = true;
   copiaOrixinal.value = fotoFormulario(); // para saber despois se se cambiou algo
   window.scrollTo({ top: 0, behavior: "smooth" }); // sube ao principio da páxina para ver o formulario
+}
+
+// 🧹 do paciente: quita só o paciente (a lista pasa a mostrar as citas do doctor).
+// Se hai unha cita cargada péchase tamén, porque sen paciente non se podería gardar; se ten cambios sen gardar, pregunta antes
+async function quitarPaciente() {
+  if (editando.value) {
+    if (!(await confirmarDescartar())) {
+      return;
+    }
+    baleirarCita();
+  }
+  pacienteStore.limpiarPaciente();
 }
 
 // botón Limpiar: baleira o formulario e deselecciona paciente e doctor (punto 8).

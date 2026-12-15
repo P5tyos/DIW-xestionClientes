@@ -6,7 +6,7 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 - [x] REQ-001: ligazóns a **Política de privacidade** e **Rexistro** no pé (Rexistro só sen sesión iniciada)
 - [x] REQ-013: a **data de nacemento** é obrigatoria no formulario de pacientes (o modelo non cambia)
 - [x] REQ-023: estado **Confirmada** nas citas
-- [x] REQ-026: citas ordenadas **da máis recente á máis antiga** por defecto ("Ordenar por data" marcado)
+- [x] REQ-026: citas ordenadas **da máis recente á máis antiga** sempre (a caixa "Ordenar por data" quitouse o 15/12/2026)
 
 ## Rexistro e roles (feito o 09/12/2026, probado: SC-002, SC-003, SC-004)
 - [x] REQ-009: DNI **e correo** únicos (a ruta responde 409 dicindo cal; índices `unique` no modelo Usuario)

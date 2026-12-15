@@ -27,41 +27,51 @@
     <!-- unha tarxeta por cita. No móbil, os datos un debaixo do outro; desde md, a primeira liña ten columnas de ancho
          fixo (as mesmas en todas as tarxetas), así lese coma unha listaxe, e os textos longos van na súa propia liña -->
     <ul v-else class="flex flex-col gap-4">
-      <li v-for="c in citasVisibles" :key="c._id" class="pilula p-4 md:px-6">
-        <!-- datos curtos: enténdense sós, o seu nome (dt) é só para os lectores de pantalla (sr-only) -->
-        <dl class="mb-3 grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-[6rem_3.5rem_1fr_1fr_7rem_6rem] md:items-center">
-          <div class="font-semibold text-titulo tabular-nums">
-            <dt class="sr-only">Data</dt>
-            <dd>{{ formatearData(c.fecha) }}</dd>
-          </div>
-          <div class="text-right font-semibold text-titulo tabular-nums md:text-left">
-            <dt class="sr-only">Hora</dt>
-            <dd>{{ c.hora }}</dd>
-          </div>
-          <div class="col-span-2 md:col-span-1">
-            <dt class="sr-only">Doctor</dt>
-            <dd>{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</dd>
-          </div>
-          <div class="col-span-2 md:col-span-1">
-            <dt class="sr-only">Especialidade</dt>
-            <dd>{{ c.doctorId?.espedoc || "—" }}</dd>
-          </div>
-          <div>
-            <dt class="sr-only">Estado</dt>
-            <dd class="capitalize">{{ c.estado }}</dd>
-          </div>
-          <div class="text-right tabular-nums">
-            <dt class="sr-only">Tarifa</dt>
-            <dd>{{ formatearTarifa(c.tarifa) || "—" }}</dd>
-          </div>
-        </dl>
-        <!-- textos longos: unha liña cada un; un clic ábreos enteiros -->
-        <TextosCita
-          :diagnostico="c.diagnostico"
-          :tratamento="c.tratamiento"
-          :cita="`cita do ${formatearData(c.fecha)} ás ${c.hora}`"
-        />
-      </li>
+      <!-- as tarxetas e, no seu sitio, a liña "Hoxe": enriba as citas que aínda non chegaron, debaixo as pasadas -->
+      <template v-for="fila in filas" :key="fila.cita?._id ?? 'hoxe'">
+        <!-- liña verde sobre o vidro, co texto nunha píldora verde clara (a crema confundíase coas tarxetas;
+             o mesmo verde ca a fila "Hoxe" da táboa de Citas). O texto nunca vai directo sobre o vidro -->
+        <li v-if="fila.hoxe" class="flex items-center gap-3">
+          <span class="h-0.5 w-6 shrink-0 rounded bg-acento" aria-hidden="true" />
+          <span class="rounded-full border border-acento bg-acento-suave px-4 py-1 text-sm font-semibold whitespace-nowrap text-titulo shadow-sm">{{ textoAgora }}</span>
+          <span class="h-0.5 flex-1 rounded bg-acento" aria-hidden="true" />
+        </li>
+        <li v-for="c in [fila.cita]" v-else :key="c._id" class="pilula p-4 md:px-6">
+          <!-- datos curtos: enténdense sós, o seu nome (dt) é só para os lectores de pantalla (sr-only) -->
+          <dl class="mb-3 grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-[6rem_3.5rem_1fr_1fr_7rem_6rem] md:items-center">
+            <div class="font-semibold text-titulo tabular-nums">
+              <dt class="sr-only">Data</dt>
+              <dd>{{ formatearData(c.fecha) }}</dd>
+            </div>
+            <div class="text-right font-semibold text-titulo tabular-nums md:text-left">
+              <dt class="sr-only">Hora</dt>
+              <dd>{{ c.hora }}</dd>
+            </div>
+            <div class="col-span-2 md:col-span-1">
+              <dt class="sr-only">Doctor</dt>
+              <dd>{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</dd>
+            </div>
+            <div class="col-span-2 md:col-span-1">
+              <dt class="sr-only">Especialidade</dt>
+              <dd>{{ c.doctorId?.espedoc || "—" }}</dd>
+            </div>
+            <div>
+              <dt class="sr-only">Estado</dt>
+              <dd class="capitalize">{{ c.estado }}</dd>
+            </div>
+            <div class="text-right tabular-nums">
+              <dt class="sr-only">Tarifa</dt>
+              <dd>{{ formatearTarifa(c.tarifa) || "—" }}</dd>
+            </div>
+          </dl>
+          <!-- textos longos: unha liña cada un; un clic ábreos enteiros -->
+          <TextosCita
+            :diagnostico="c.diagnostico"
+            :tratamento="c.tratamiento"
+            :cita="`cita do ${formatearData(c.fecha)} ás ${c.hora}`"
+          />
+        </li>
+      </template>
     </ul>
   </TarxetaPanel>
 </template>
@@ -76,6 +86,7 @@ import { getCitas } from "../api/citas.js";
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import TituloSeccion from "./comun/TituloSeccion.vue";
 import TextosCita from "./TextosCita.vue"; // diagnóstico e tratamento, pregables
+import { useAgora, filasConHoxe } from "../utils/agora.js"; // a liña "Hoxe" da lista
 
 const miPaciente = ref(null); // a ficha do paciente con sesión
 const citas = ref(null); // as súas citas (null = aínda cargando)
@@ -104,6 +115,10 @@ const citasVisibles = computed(() =>
     .filter((c) => c.estado !== "borrada")
     .sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora)),
 );
+
+// a hora actual e as filas da lista coa liña "Hoxe" no seu sitio
+const { agora, textoAgora } = useAgora();
+const filas = computed(() => filasConHoxe(citasVisibles.value, agora.value));
 
 /// Zona de ciclo de vida
 

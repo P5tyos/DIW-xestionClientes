@@ -42,9 +42,10 @@
 <script setup>
 /// Zona de declaracións
 
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, watch, nextTick } from "vue";
 import { ChevronDown } from "lucide-vue-next";
 import BotonAccion from "./comun/BotonAccion.vue";
+import { usePregable } from "../utils/pregable.js";
 
 const props = defineProps({
   diagnostico: { type: String, default: "" },
@@ -52,12 +53,9 @@ const props = defineProps({
   cita: { type: String, required: true }, // "cita do 04/12/2026 ás 10:30", para os lectores de pantalla
 });
 
-const DURACION_MS = 400; // a mesma ca duration-400 do template
-
 const lista = ref(null); // o <dl>, para medir os textos
-const aberto = ref(false); // true = textos enteiros
-const recortado = ref(true); // true = unha liña con "…"
-const longo = ref(false); // true se algún texto non cabe nunha liña (só entón se pode abrir)
+// aberto, recortado ("…") e longo (hai algo máis que ler); alternar abre ou pecha (utils/pregable.js)
+const { aberto, recortado, longo, medir, alternar } = usePregable(lista);
 
 const textos = computed(() => [
   { nome: "Diagnóstico", valor: props.diagnostico },
@@ -66,40 +64,6 @@ const textos = computed(() => [
 
 /// Zona de ciclo de vida
 
-// mide ao empezar e cada vez que cambia o ancho (ex.: xirar o móbil): o que cabe no escritorio pode non caber no móbil
-let observador = null;
-let temporizador = null;
-onMounted(() => {
-  observador = new ResizeObserver(medir);
-  observador.observe(lista.value);
-});
-onBeforeUnmount(() => {
-  observador.disconnect();
-  clearTimeout(temporizador);
-});
-
-/// Zona de métodos ou funcións
-
-// hai texto agochado? Só se pode saber cos textos recortados (abertos vense enteiros)
-function medir() {
-  if (!recortado.value || !lista.value) return;
-  longo.value = [...lista.value.querySelectorAll("[data-texto]")].some((t) => t.scrollHeight > t.clientHeight + 1);
-}
-
-// abre ou pecha os dous textos
-function alternar(evento) {
-  if (!longo.value) return;
-  // está seleccionando texto para copialo: non pechar (o botón da frecha pecha sempre)
-  if (aberto.value && !evento.target.closest("button") && window.getSelection()?.toString()) return;
-  clearTimeout(temporizador);
-  aberto.value = !aberto.value;
-  if (aberto.value) {
-    recortado.value = false;
-  } else {
-    // o "…" volve ao rematar a animación: antes, o texto cortaríase de golpe
-    temporizador = setTimeout(() => {
-      recortado.value = true;
-    }, DURACION_MS);
-  }
-}
+// se o texto cambia (ex.: o doutor engade o diagnóstico), volvemos medir cando xa se ve o novo
+watch(textos, () => nextTick(medir));
 </script>
