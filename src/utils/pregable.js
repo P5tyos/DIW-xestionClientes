@@ -3,7 +3,7 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 const DURACION_MS = 400; // a mesma ca duration-400 dos templates
 
 // textos que, pechados, ocupan unha liña con "…" e se abren enteiros cun clic, con animación
-// (usado por TextosCita.vue na Área persoal e TextoPregable.vue na táboa de Citas).
+// (usado por TextosCita.vue na Área persoal).
 // raiz: a ref do elemento que contén os textos, marcados con data-texto
 export function usePregable(raiz) {
   const aberto = ref(false); // true = textos enteiros

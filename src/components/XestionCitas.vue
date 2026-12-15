@@ -324,44 +324,86 @@
                   </div>
                 </td>
               </tr>
-              <tr v-else v-for="c in [fila.cita]" :key="c._id" class="bg-white">
-                <!-- datas e horas centradas; o texto á esquerda -->
-                <td class="border border-acento-claro p-3 text-center">{{ formatearData(c.fecha) }}</td>
-                <td class="border border-acento-claro p-3 text-center">{{ c.hora }}</td>
-                <!-- DNI do paciente só con "todas as citas" (se non, todas son do paciente do título) -->
-                <td v-if="modoLista !== 'paciente'" class="border border-acento-claro p-3 text-center">{{ c.pacienteDNI }}</td>
-                <!-- doctorId vén "populado" do backend: é o doctor enteiro, non só o _id -->
-                <!-- doctor con sesión: o nome do paciente (vén do servidor) no sitio do doctor, que sería sempre el mesmo -->
-                <td v-if="esDoctor" class="border border-acento-claro p-3">{{ c.nomePaciente || "(paciente non atopado)" }}</td>
-                <template v-else>
-                  <td class="border border-acento-claro p-3">{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</td>
-                  <td class="border border-acento-claro p-3">{{ c.doctorId?.espedoc }}</td>
-                </template>
-                <td class="border border-acento-claro p-3">{{ c.motivo }}</td>
-                <td class="border border-acento-claro p-3">{{ c.estado }}</td>
-                <!-- textos longos: unha liña con "…"; un clic ábreos enteiros (TextoPregable). min-w-30: a columna mide como mínimo 120 px (así a táboa do admin, con todas as columnas, aínda cabe) -->
-                <td class="border border-acento-claro p-3">
-                  <div class="min-w-30"><TextoPregable v-if="c.diagnostico" :texto="c.diagnostico" :nome="`Diagnóstico da cita do ${formatearData(c.fecha)} ás ${c.hora}`" /></div>
-                </td>
-                <td class="border border-acento-claro p-3">
-                  <div class="min-w-30"><TextoPregable v-if="c.tratamiento" :texto="c.tratamiento" :nome="`Tratamento da cita do ${formatearData(c.fecha)} ás ${c.hora}`" /></div>
-                </td>
-                <!-- cantidade: á dereita e con cifras do mesmo ancho -->
-                <td class="border border-acento-claro p-3 text-right tabular-nums">{{ formatearTarifa(c.tarifa) }}</td>
-                <!-- p-1.5: a metade de marxe ca as outras celas, para que o botón non faga as filas tan altas -->
-                <td class="border border-acento-claro p-1.5">
-                  <!-- ✏️ carga a cita no formulario para editala; 🗑️ elimínaa (REQ-027, pedindo confirmación).
-                       O estado "Borrada" segue existindo: sirve para marcar unha cita sen borrala de verdade -->
-                  <div class="flex justify-center gap-2">
-                    <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="editarCita(c)">
-                      <Pencil class="size-4" aria-hidden="true" />
-                    </BotonAccion>
-                    <BotonAccion v-if="esAdmin" variante="icona-perigo" title="Eliminar" :disabled="gardando" :aria-label="`Eliminar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="eliminarCita(c)">
-                      <Trash2 class="size-4" aria-hidden="true" />
-                    </BotonAccion>
-                  </div>
-                </td>
-              </tr>
+              <!-- cada cita: a súa fila e, debaixo, a fila do detalle (diagnóstico e tratamento enteiros) -->
+              <template v-else v-for="c in [fila.cita]" :key="c._id">
+                <!-- clic na fila (fóra dos botóns): abre ou pecha o detalle, só se a cita ten algún texto -->
+                <tr class="bg-white" :class="temTexto(c) ? 'cursor-pointer hover:bg-acento-suave' : ''" @click="alternarDetalle(c, $event)">
+                  <!-- datas e horas centradas; o texto á esquerda -->
+                  <td class="border border-acento-claro p-3 text-center">{{ formatearData(c.fecha) }}</td>
+                  <td class="border border-acento-claro p-3 text-center">{{ c.hora }}</td>
+                  <!-- DNI do paciente só con "todas as citas" (se non, todas son do paciente do título) -->
+                  <td v-if="modoLista !== 'paciente'" class="border border-acento-claro p-3 text-center">{{ c.pacienteDNI }}</td>
+                  <!-- doctorId vén "populado" do backend: é o doctor enteiro, non só o _id -->
+                  <!-- doctor con sesión: o nome do paciente (vén do servidor) no sitio do doctor, que sería sempre el mesmo -->
+                  <td v-if="esDoctor" class="border border-acento-claro p-3">{{ c.nomePaciente || "(paciente non atopado)" }}</td>
+                  <template v-else>
+                    <td class="border border-acento-claro p-3">{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</td>
+                    <td class="border border-acento-claro p-3">{{ c.doctorId?.espedoc }}</td>
+                  </template>
+                  <td class="border border-acento-claro p-3">{{ c.motivo }}</td>
+                  <td class="border border-acento-claro p-3">{{ c.estado }}</td>
+                  <!-- textos longos: só unha liña con "…" (enteiros, no detalle de debaixo).
+                       min-w-30: a columna mide como mínimo 120 px (así a táboa do admin, con todas as columnas, aínda cabe);
+                       w-0 min-w-full: o texto non fai a columna máis ancha (se non, mediría o ancho da liña enteira) -->
+                  <td class="border border-acento-claro p-3">
+                    <div class="min-w-30"><span class="block w-0 min-w-full truncate">{{ c.diagnostico }}</span></div>
+                  </td>
+                  <td class="border border-acento-claro p-3">
+                    <div class="min-w-30"><span class="block w-0 min-w-full truncate">{{ c.tratamiento }}</span></div>
+                  </td>
+                  <!-- cantidade: á dereita e con cifras do mesmo ancho -->
+                  <td class="border border-acento-claro p-3 text-right tabular-nums">{{ formatearTarifa(c.tarifa) }}</td>
+                  <!-- p-1.5: a metade de marxe ca as outras celas, para que o botón non faga as filas tan altas -->
+                  <td class="border border-acento-claro p-1.5">
+                    <!-- ✏️ carga a cita no formulario para editala; 🗑️ elimínaa (REQ-027, pedindo confirmación).
+                         O estado "Borrada" segue existindo: sirve para marcar unha cita sen borrala de verdade -->
+                    <div class="flex justify-center gap-2">
+                      <!-- ▼ abre ou pecha o detalle (tamén co teclado); só se a cita ten diagnóstico ou tratamento -->
+                      <BotonAccion
+                        v-if="temTexto(c)"
+                        variante="icona"
+                        :title="abertas.has(c._id) ? 'Pechar o diagnóstico e o tratamento' : 'Ver o diagnóstico e o tratamento'"
+                        :aria-label="`Diagnóstico e tratamento da cita do ${formatearData(c.fecha)} ás ${c.hora}`"
+                        :aria-expanded="abertas.has(c._id)"
+                        :aria-controls="`detalle-${c._id}`"
+                        @click="alternarDetalle(c)"
+                      >
+                        <ChevronDown class="size-4 transition-transform duration-400 motion-reduce:transition-none" :class="abertas.has(c._id) ? 'rotate-180' : ''" aria-hidden="true" />
+                      </BotonAccion>
+                      <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="editarCita(c)">
+                        <Pencil class="size-4" aria-hidden="true" />
+                      </BotonAccion>
+                      <BotonAccion v-if="esAdmin" variante="icona-perigo" title="Eliminar" :disabled="gardando" :aria-label="`Eliminar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="eliminarCita(c)">
+                        <Trash2 class="size-4" aria-hidden="true" />
+                      </BotonAccion>
+                    </div>
+                  </td>
+                </tr>
+                <!-- detalle: diagnóstico (metade esquerda) e tratamento (metade dereita), enteiros. A fila sempre está,
+                     pero pechada mide 0: a animación da altura vai no div de dentro (grella de 0fr a 1fr) -->
+                <tr v-if="temTexto(c)" :id="`detalle-${c._id}`">
+                  <td :colspan="cabeceiras.length" class="p-0" :class="abertas.has(c._id) ? 'border border-acento-claro' : 'border-0'">
+                    <div
+                      class="grid transition-[grid-template-rows] duration-400 ease-in-out motion-reduce:transition-none"
+                      :class="abertas.has(c._id) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+                    >
+                      <div class="min-h-0 overflow-hidden">
+                        <!-- sticky left-0 e max-w: no móbil a táboa é máis ancha ca a pantalla; así o detalle queda á vista -->
+                        <dl class="sticky left-0 grid max-w-[calc(100vw-5rem)] grid-cols-1 gap-4 bg-acento-suave/40 p-4 md:max-w-none md:grid-cols-2 md:gap-6">
+                          <div>
+                            <dt class="font-semibold text-titulo">Diagnóstico</dt>
+                            <dd class="mt-1 wrap-anywhere whitespace-pre-line">{{ c.diagnostico || "—" }}</dd>
+                          </div>
+                          <div>
+                            <dt class="font-semibold text-titulo">Tratamento</dt>
+                            <dd class="mt-1 wrap-anywhere whitespace-pre-line">{{ c.tratamiento || "—" }}</dd>
+                          </div>
+                        </dl>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </template>
             </template>
           </tbody>
         </table>
@@ -389,7 +431,6 @@ import TituloSeccion from "./comun/TituloSeccion.vue";
 import CampoFormulario from "./comun/CampoFormulario.vue";
 import BotonAccion from "./comun/BotonAccion.vue";
 import CaixaErros from "./comun/CaixaErros.vue";
-import TextoPregable from "./TextoPregable.vue"; // diagnóstico e tratamento da táboa, pregables
 import { generarXustificante } from "../utils/pdf.js";
 import { useAgora, filasConHoxe } from "../utils/agora.js"; // a liña "Hoxe" da lista
 
@@ -495,6 +536,28 @@ const citasLista = computed(() =>
     .filter((c) => !soHoxe.value || c.fecha === hoxe) // "Ver citas de hoxe"
     .filter((c) => mostrarBorradas.value || c.estado !== "borrada")  // filter step 2.2 goes through a list and keeps only the items that pass a test. now incl. the new variable too
 );
+
+// citas co detalle aberto (os seus _id); un Set, así poden estar abertas varias á vez
+const abertas = ref(new Set());
+
+// true se a cita ten diagnóstico ou tratamento (só esas teñen detalle)
+function temTexto(cita) {
+  return Boolean(cita.diagnostico || cita.tratamiento);
+}
+
+// abre ou pecha o detalle dunha cita (clic na fila ou no botón ▼).
+// Na fila non fai nada se o clic foi nun botón (✏️, 🗑️) ou se se está seleccionando texto para copialo
+function alternarDetalle(cita, evento) {
+  if (!temTexto(cita)) return;
+  if (evento && (evento.target.closest("button, a") || window.getSelection()?.toString())) return;
+  const novas = new Set(abertas.value);
+  if (novas.has(cita._id)) {
+    novas.delete(cita._id);
+  } else {
+    novas.add(cita._id);
+  }
+  abertas.value = novas; // un Set novo: así Vue ve o cambio
+}
 
 // a hora actual (para a liña "Hoxe") e as filas da táboa con esa liña no seu sitio
 const { agora: agoraTexto, textoAgora } = useAgora(); // (agora xa é o nome da data de hoxe, máis arriba)

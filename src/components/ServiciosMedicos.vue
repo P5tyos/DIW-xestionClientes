@@ -61,36 +61,54 @@
           <!-- step 6.2: load the data the medical service currently selected according to the seleccionado variable
                detalle do servizo escollido: só existe para a tarxeta aberta e ocupa toda a fila (col-span-full) -->
           <!-- TarxetaPanel sen variante = píldora crema (o texto lese ben enriba do vidro) -->
-          <TarxetaPanel v-if="seleccionado?.id === servizo.id" id="detalle-servizo" class="col-span-full">
-            <div class="mb-2 flex items-start justify-between gap-4">
-              <h2 class="text-2xl font-semibold text-titulo">
-                {{ servizo.nome }} · {{ servizo.subtitulo }}
-              </h2>
-              <BotonAccion variante="icona" class="shrink-0" title="Pechar" aria-label="Pechar o detalle" @click="pecharDetalle">
-                <X class="size-5" aria-hidden="true" />
-              </BotonAccion>
-            </div>
-            <p class="mb-4 leading-relaxed">{{ servizo.descricion }}</p>
+          <!-- abrir e pechar suave (coma o detalle das citas): <Transition> pon as clases de "desde" ao aparecer
+               e as de "ata" ao desaparecer. A altura anímase coa grella (fila de 0fr a 1fr) e con opacidade;
+               -mb-6 anula o oco da grella (gap-6) mentres está pechado, así as tarxetas de debaixo soben suaves.
+               O "!" fai que 0fr gañe ao 1fr do div. overflow-hidden só durante a animación (se non, cortaría a sombra).
+               :css: ao cambiar a outra tarxeta da mesma fila, sen animación (o detalle queda no sitio e só cambia o contido;
+               se non, un pecharíase mentres o outro se abre e todo o de debaixo daría un salto) -->
+          <Transition
+            :css="!semAnimacion"
+            enter-active-class="transition-[grid-template-rows,opacity,margin] duration-400 ease-in-out motion-reduce:transition-none [&>div]:overflow-hidden"
+            leave-active-class="transition-[grid-template-rows,opacity,margin] duration-400 ease-in-out motion-reduce:transition-none [&>div]:overflow-hidden"
+            enter-from-class="grid-rows-[0fr]! -mb-6 opacity-0"
+            leave-to-class="grid-rows-[0fr]! -mb-6 opacity-0"
+          >
+            <div v-if="seleccionado?.id === servizo.id" class="col-span-full grid grid-rows-[1fr]">
+              <div class="min-h-0">
+                <TarxetaPanel id="detalle-servizo">
+                  <div class="mb-2 flex items-start justify-between gap-4">
+                    <h2 class="text-2xl font-semibold text-titulo">
+                      {{ servizo.nome }} · {{ servizo.subtitulo }}
+                    </h2>
+                    <BotonAccion variante="icona" class="shrink-0" title="Pechar" aria-label="Pechar o detalle" @click="pecharDetalle">
+                      <X class="size-5" aria-hidden="true" />
+                    </BotonAccion>
+                  </div>
+                  <p class="mb-4 leading-relaxed">{{ servizo.descricion }}</p>
 
-            <h3 class="mb-2 font-semibold text-titulo">Incluye</h3>
-            <!-- cada cousa incluída nunha tesela verde clara de esquinas redondeadas: 3 en liña desde md (enchen o ancho do panel), unha por fila no móbil -->
-            <ul class="mb-6 grid grid-cols-1 gap-3 md:grid-cols-3">
-              <li v-for="cousa in servizo.inclue" :key="cousa" class="flex items-start gap-2 rounded-2xl bg-acento-suave p-3 leading-relaxed">
-                <Check class="mt-1 size-4 shrink-0 text-acento" aria-hidden="true" />
-                {{ cousa }}
-              </li>
-            </ul>
+                  <h3 class="mb-2 font-semibold text-titulo">Incluye</h3>
+                  <!-- cada cousa incluída nunha tesela verde clara de esquinas redondeadas: 3 en liña desde md (enchen o ancho do panel), unha por fila no móbil -->
+                  <ul class="mb-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <li v-for="cousa in servizo.inclue" :key="cousa" class="flex items-start gap-2 rounded-2xl bg-acento-suave p-3 leading-relaxed">
+                      <Check class="mt-1 size-4 shrink-0 text-acento" aria-hidden="true" />
+                      {{ cousa }}
+                    </li>
+                  </ul>
 
-            <!-- Pedir cita á esquerda e o prezo na mesma liña, á dereita (importes á dereita, regra do profesor).
-                 Se non hai prezo (tarifas sen cargar ou servizo sen tarifas) só se ve o botón.
-                 En titulo (non acento): sobre a píldora crema o acento queda xusto no límite de 4.5:1 -->
-            <div class="flex items-center justify-between gap-4">
-              <BotonAccion to="/xestion-citas">Pedir cita</BotonAccion>
-              <p v-if="prezoDesde(servizo) !== null" class="text-right text-lg font-semibold text-titulo tabular-nums">
-                A partir de {{ prezoDesde(servizo) }} €
-              </p>
+                  <!-- Pedir cita á esquerda e o prezo na mesma liña, á dereita (importes á dereita, regra do profesor).
+                       Se non hai prezo (tarifas sen cargar ou servizo sen tarifas) só se ve o botón.
+                       En titulo (non acento): sobre a píldora crema o acento queda xusto no límite de 4.5:1 -->
+                  <div class="flex items-center justify-between gap-4">
+                    <BotonAccion to="/xestion-citas">Pedir cita</BotonAccion>
+                    <p v-if="prezoDesde(servizo) !== null" class="text-right text-lg font-semibold text-titulo tabular-nums">
+                      A partir de {{ prezoDesde(servizo) }} €
+                    </p>
+                  </div>
+                </TarxetaPanel>
+              </div>
             </div>
-          </TarxetaPanel>
+          </Transition>
         </template>
       </div>
     </TarxetaPanel>
@@ -120,6 +138,8 @@ const senFoto = reactive(new Set());
 // step 5.1 : implement a variable that remembers which option is clicked/selected by the user
 // o servizo aberto agora mesmo (null = ningún: ao entrar non hai detalle aberto)
 const seleccionado = ref(null);
+// true durante un cambio a outra tarxeta da mesma fila: o detalle cambia sen animación (ver o <Transition>)
+const semAnimacion = ref(false);
 
 // tarifas cargadas do backend (/api/tarifas); baleira se aínda non chegaron ou se fallou a carga
 const tarifas = ref([]);
@@ -179,6 +199,9 @@ function prezoDesde(servizo) {
 // tarxeta premida: se xa estaba aberta péchaa; se non, ábrea (e pecha a que houbese aberta)
 async function alternarServizo(servizo, evento) {
   const tarxeta = evento.currentTarget; // gárdase antes do await: despois xa non está no evento
+  // outra tarxeta da mesma fila (mesma altura na páxina ca a aberta): cambio sen animación
+  const anterior = seleccionado.value && document.getElementById(`tarxeta-${seleccionado.value.id}`);
+  semAnimacion.value = Boolean(anterior && anterior !== tarxeta && anterior.offsetTop === tarxeta.offsetTop);
   seleccionado.value = seleccionado.value?.id === servizo.id ? null : servizo;
   // ao abrir ou pechar un detalle as tarxetas móvense: esperamos a que Vue debuxe e,
   // se a tarxeta premida quedou fóra da pantalla, desprazamos o xusto para vela
@@ -189,6 +212,7 @@ async function alternarServizo(servizo, evento) {
 // botón ✕ do detalle: pecha e devolve o foco á tarxeta (se non, o foco perderíase co panel)
 function pecharDetalle() {
   const id = seleccionado.value.id;
+  semAnimacion.value = false; // pechar sempre é suave
   seleccionado.value = null;
   document.getElementById(`tarxeta-${id}`).focus();
 }
