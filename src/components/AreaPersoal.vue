@@ -32,7 +32,7 @@
         <!-- liña verde sobre o vidro, co texto nunha píldora verde clara (a crema confundíase coas tarxetas;
              o mesmo verde ca a fila "Hoxe" da táboa de Citas). O texto nunca vai directo sobre o vidro -->
         <li v-if="fila.hoxe" class="flex items-center gap-3">
-          <span class="h-0.5 w-6 shrink-0 rounded bg-acento" aria-hidden="true" />
+          <span class="h-0.5 flex-1 rounded bg-acento" aria-hidden="true" />
           <span class="rounded-full border border-acento bg-acento-suave px-4 py-1 text-sm font-semibold whitespace-nowrap text-titulo shadow-sm">{{ textoAgora }}</span>
           <span class="h-0.5 flex-1 rounded bg-acento" aria-hidden="true" />
         </li>

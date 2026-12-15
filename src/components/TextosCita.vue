@@ -3,15 +3,18 @@
 <template>
   <!-- diagnóstico e tratamento dunha cita (Área persoal): pechados ocupan unha liña cada un, con "…" se non caben.
        Un clic nos textos (ou no botón da frecha) ábreos enteiros; outro clic péchaos.
-       O clic do botón tamén chega aquí (sobe ata este div), por iso o botón non ten o seu propio @click -->
+       O clic do botón tamén chega aquí (sobe ata este div), por iso o botón non ten o seu propio @click.
+       No móbil a frecha vai na liña de "Diagnóstico" (absolute, arriba á dereita), así os textos usan todo o ancho;
+       desde md vai nunha columna propia á dereita (flex) -->
   <div
-    class="flex items-start gap-4 border-t border-acento-claro pt-3"
+    class="relative border-t border-acento-claro pt-3 md:flex md:items-start md:gap-4"
     :class="longo ? 'cursor-pointer' : ''"
     @click="alternar"
   >
     <dl ref="lista" class="grid min-w-0 flex-1 grid-cols-1 gap-3 text-sm md:grid-cols-2 md:gap-6">
-      <div v-for="texto in textos" :key="texto.nome" class="min-w-0">
-        <dt class="font-semibold text-titulo">{{ texto.nome }}</dt>
+      <div v-for="(texto, i) in textos" :key="texto.nome" class="min-w-0">
+        <!-- móbil, coa frecha: a primeira etiqueta ten o alto da frecha (44 px) e deixa sitio á dereita para ela -->
+        <dt class="font-semibold text-titulo" :class="i === 0 && longo ? 'flex min-h-11 items-center pr-14 md:block md:min-h-0 md:pr-0' : ''">{{ texto.nome }}</dt>
         <!-- animación da altura: a fila da grella pasa de 0fr a 1fr (a altura do texto enteiro, sen ter que calculala);
              min-h-5 = unha liña, o que queda á vista ao pechar. Sen animación con "movemento reducido" -->
         <dd
@@ -27,7 +30,7 @@
     <BotonAccion
       v-if="longo"
       variante="icona"
-      class="shrink-0"
+      class="absolute top-3 right-0 shrink-0 md:static"
       :title="aberto ? 'Ver menos' : 'Ver máis'"
       :aria-label="`Diagnóstico e tratamento completos da ${cita}`"
       :aria-expanded="aberto"

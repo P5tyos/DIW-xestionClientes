@@ -275,6 +275,8 @@
           <!-- marcado: a lista mostra todas as citas do sistema (todos os pacientes e doctores) -->
           <!-- só para o admin (os demais só ven as súas citas) -->
           <label v-if="esAdmin" class="flex items-center gap-2 text-sm"><input v-model="mostrarTodas" type="checkbox" class="size-4 shrink-0 accent-acento" /> Mostrar todas as citas</label>
+          <!-- marcado: da lista que se está vendo (paciente, doctor ou todas), só as citas de hoxe -->
+          <label class="flex items-center gap-2 text-sm"><input v-model="soHoxe" type="checkbox" class="size-4 shrink-0 accent-acento" /> Ver citas de hoxe</label>
           <label class="flex items-center gap-2 text-sm"><input v-model="mostrarBorradas" type="checkbox" class="size-4 shrink-0 accent-acento" /> Mostrar as citas borradas</label>
         </fieldset>
       </div>
@@ -287,6 +289,10 @@
     <template v-else>
 
       <!-- filtro por data (e hora) do formulario: dicimos que a lista está filtrada, coma en Pacientes -->
+      <!-- "Ver citas de hoxe" marcado: avisamos de que a lista está filtrada -->
+      <p v-if="soHoxe" class="pilula mb-2 w-fit px-4 py-2 text-sm italic">
+        Mostrando só as citas de hoxe, {{ formatearData(hoxe) }} (Opcións → Ver citas de hoxe)
+      </p>
       <p v-if="filtroData" class="pilula mb-2 w-fit px-4 py-2 text-sm italic">
         Mostrando as citas do {{ formatearData(novaCita.fecha) }}{{ novaCita.hora ? ` desde as ${novaCita.hora}` : "" }}
         (filtradas pola Data{{ novaCita.hora ? " e a Hora" : "" }} do formulario)
@@ -360,7 +366,7 @@
           </tbody>
         </table>
       </div>
-      <p v-else class="pilula w-fit px-4 py-2">{{ filtroData ? "Non hai citas para ese día e hora." : modoLista === "todas" ? "Non hai citas." : modoLista === "doctor" ? "Este doctor aínda non ten citas." : "Este paciente aínda non ten citas." }}</p>
+      <p v-else class="pilula w-fit px-4 py-2">{{ filtroData ? "Non hai citas para ese día e hora." : soHoxe ? "Non hai citas hoxe." : modoLista === "todas" ? "Non hai citas." : modoLista === "doctor" ? "Este doctor aínda non ten citas." : "Este paciente aínda non ten citas." }}</p>
     </template>
   </TarxetaPanel>
 </template>
@@ -417,13 +423,14 @@ const editando = ref(false); // true cando hai unha cita cargada (✏️): Garda
 // checkbox "Ordenar por data": true = a lista vai da cita máis afastada no futuro á máis antiga, co separador "Hoxe"
 // (o separador "Hoxe" engádese despois)
 const mostrarTodas = ref(false); // true = a táboa mostra todas as citas do sistema, non só as do paciente seleccionado
+const soHoxe = ref(false); // true = só as citas de hoxe (caixa "Ver citas de hoxe")
 const mostrarBorradas = ref(false); // filtrar step 2.1 variable for the checkbox =>  true = a táboa tamén mostra as citas borradas 
 
 // menú "Opcións" da lista (as tres caixas de arriba van dentro dun panel despregable)
 const opcionsAbertas = ref(false); // true = o panel está aberto
 const caixaOpcions = ref(null);    // o botón Opcións e o seu panel (para pechalo cun clic fóra)
 // cantas opcións están marcadas (móstrase no botón: "Opcións (1)")
-const opcionsActivas = computed(() => [mostrarTodas.value, mostrarBorradas.value].filter(Boolean).length);
+const opcionsActivas = computed(() => [mostrarTodas.value, soHoxe.value, mostrarBorradas.value].filter(Boolean).length);
 
 // campos da cita que se editan no formulario
 const CAMPOS = ["fecha", "hora", "motivo", "estado", "diagnostico", "tratamiento", "tarifa"];
@@ -485,6 +492,7 @@ const citasLista = computed(() =>
     // filtro do formulario: só o día escollido e, se hai hora, desde esa hora ("14:00" → 14:00, 14:30…).
     // Compárase como texto: vale porque as datas son "AAAA-MM-DD" e as horas "HH:MM"
     .filter((c) => !filtroData.value || (c.fecha === novaCita.fecha && (!novaCita.hora || c.hora >= novaCita.hora)))
+    .filter((c) => !soHoxe.value || c.fecha === hoxe) // "Ver citas de hoxe"
     .filter((c) => mostrarBorradas.value || c.estado !== "borrada")  // filter step 2.2 goes through a list and keeps only the items that pass a test. now incl. the new variable too
 );
 
