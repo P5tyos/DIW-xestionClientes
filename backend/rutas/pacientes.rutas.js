@@ -9,8 +9,9 @@ const router = express.Router();
 // ---- rutas con permisos especiais: van ANTES do control xeral de admin (router.use, máis abaixo) ----
 // e "/me" antes de "/:dni" (se non, "me" tomaríase coma un DNI)
 
-// a ficha do paciente que iniciou sesión, polo DNI do seu token (só el ve a súa)
-router.get("/me", autenticar, permitirRoles("paciente"), async (req, res) => {
+// a ficha do paciente que iniciou sesión, polo DNI do seu token (só el ve a súa).
+// Tamén para o doctor e o admin: a súa ficha como paciente (Área persoal), polo DNI da súa conta; 404 se non é paciente
+router.get("/me", autenticar, permitirRoles("paciente", "doctor", "admin"), async (req, res) => {
     try {
         const paciente = await Paciente.findOne({ dnipac: req.usuario.dniusu });
         if (!paciente) {

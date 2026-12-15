@@ -9,6 +9,12 @@ export async function getCitas() {
     return res.data;
 }
 
+// As citas da persoa con sesión como paciente (Área persoal; tamén para un doctor): GET /api/citas/me
+export async function getMisCitas() {
+    const res = await axios.get(`${API_URL}/citas/me`, configAutenticacion());
+    return res.data;
+}
+
 // Gardar unha cita nova
 export async function saveCita(cita) {
     const res = await axios.post(`${API_URL}/citas`, cita, configAutenticacion());

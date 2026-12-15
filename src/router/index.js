@@ -28,10 +28,11 @@ const routes = [
     {path: '/tarifas', name: 'TariFas', component: TariFas, meta: { sesion: true }},
     {path: '/politica-privacidad', name: 'PoliticaPrivacidad', component: PoliticaPrivacidad},
     // páxinas de xestión: meta.roles = roles que poden entrar (plan de roles, paso 5). O menú usa a mesma lista
-    // paciente: Área persoal (os seus datos e as súas citas) e Axenda; doctor: a súa ficha, as súas citas e Axenda
-    {path: '/area-persoal', name: 'AreaPersoal', component: AreaPersoal, meta: { roles: ['paciente'] }},
+    // Área persoal: os datos propios de quen ten sesión (de doctor e/ou de paciente) e as súas citas como paciente.
+    // Doctores só o admin; o doctor ve a súa ficha na Área persoal, e as súas citas de traballo en Citas e Axenda
+    {path: '/area-persoal', name: 'AreaPersoal', component: AreaPersoal, meta: { roles: ['paciente', 'doctor', 'admin'] }},
     {path: '/xestion-pacientes', name: 'XestionPaciente', component: XestionPaciente, meta: { roles: ['admin'] }},
-    {path: '/xestion-doctores', name: 'XestionDoctores', component: XestionDoctores, meta: { roles: ['admin', 'doctor'] }},
+    {path: '/xestion-doctores', name: 'XestionDoctores', component: XestionDoctores, meta: { roles: ['admin'] }},
     {path: '/xestion-citas', name: 'XestionCitas', component: XestionCitas, meta: { roles: ['admin', 'doctor'] }},
     {path: '/axenda', name: 'AxendaDia', component: AxendaDia, meta: { roles: ['admin', 'doctor', 'paciente'] }},
     {path: '/acceso', name: 'VistaAcceso', component: VistaAcceso},

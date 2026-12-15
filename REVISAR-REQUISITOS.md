@@ -52,9 +52,9 @@ ao noso código (nomes en galego, estilo de vidro); os extras non se quitan.
 | | Sen sesión | Sen clasificar (`""`) | Paciente | Doctor | Admin |
 |---|---|---|---|---|---|
 | Páxinas públicas (Inicio, Servizos, Tarifas, Sobre nós, Aviso, Política) | si | si | si | si | si |
-| **Área persoal** (14/12/2026) | non | non | **os seus datos e as súas citas, de lectura** | non (entra co DNI para vela) | non |
+| **Área persoal** (14/12/2026) | non | non | **os seus datos e as súas citas, de lectura** | **os seus datos de doctor** e, se é paciente, **os de paciente e as súas citas** (15/12/2026) | os seus datos de paciente, se os ten |
 | **Pacientes** | non (ligazón oculta) | non | non (ligazón oculta) | non (ligazón oculta) | todo |
-| **Doctores** | non | non | non (ligazón oculta) | **só a súa ficha ("Os meus datos")** | todo |
+| **Doctores** | non | non | non (ligazón oculta) | non (a súa ficha está na Área persoal, 15/12/2026) | todo |
 | **Citas** | non | non | non (están na Área persoal) | as súas | todas |
 | **Axenda** | non | non | só as súas citas | si | si |
 
@@ -63,10 +63,13 @@ ao noso código (nomes en galego, estilo de vidro); os extras non se quitan.
 - **Paciente → Área persoal** (acordado na clase, 14/12/2026; substitúe a ficha de lectura en Pacientes): os seus datos
   nunha lista `dl` e, debaixo, unha tarxeta por cita (data, hora, doutor, especialidade, estado, tarifa, diagnóstico e
   tratamento), da máis recente á máis antiga, sen as borradas. Pacientes, Doctores e Citas quedan ocultas.
-  Serve tamén para as citas persoais dun doctor: entra co seu DNI (precisa ficha de paciente con ese DNI).
+  Dúas seccións separadas (15/12/2026): **"Os meus datos de doctor"** (só co rol doctor) e **"Os meus datos de paciente"**
+  coas súas citas (só se ten ficha de paciente co DNI da súa conta). Un doctor ve así as súas citas persoais sen pechar
+  sesión (`GET /api/pacientes/me` e `GET /api/citas/me`); o admin tamén entra e ve os seus datos de paciente, se os ten.
+  Sen ningunha das dúas fichas: "Non tes ficha de paciente nin de doctor na clínica."
 - **Paciente → Axenda:** só as súas citas, sen as columnas DNI e Paciente; ábrese na súa próxima cita.
 - **Sesión** (14/12/2026): remata ao pechar a pestana (`sessionStorage`) ou ás 8 h (péchase soa e vai a Acceso).
-- **Doctor → Doctores:** tarxeta "Os meus datos" (lista `dl`, só lectura), coma na solución do profe.
+- **Doctor → a súa ficha:** na Área persoal ("Os meus datos de doctor", lista `dl`). Doctores é só para o admin (15/12/2026).
 - **Doctor → Citas:**
   - cárgase **el mesmo como doutor** automaticamente (desde o seu token); o 🧹 do doutor non se ve e non se pode cambiar;
   - a lista mostra **só as súas citas**; ✏️ carga a cita **co seu paciente** (así escolle o paciente);

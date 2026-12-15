@@ -12,6 +12,28 @@ router.use(autenticar);
 // campos que un doctor pode cambiar nas súas citas (o resto só o admin)
 const CAMPOS_DOCTOR = ["diagnostico", "tratamiento", "estado"];
 
+// nomes dos pacientes dunhas citas nunha soa consulta (non unha por cita): engade a cada cita nomePaciente
+// ("Nome Apelido"; "" se o paciente xa non existe, e a páxina mostra entón un aviso)
+async function conNomePaciente(citas) {
+    const dnis = [...new Set(citas.map((c) => c.pacienteDNI))];
+    const pacientes = await Paciente.find({ dnipac: { $in: dnis } }, { dnipac: 1, nomepac: 1, apelpac: 1 }).lean();
+    const nomes = Object.fromEntries(pacientes.map((p) => [p.dnipac, `${p.nomepac} ${p.apelpac}`]));
+    return citas.map((c) => ({ ...c, nomePaciente: nomes[c.pacienteDNI] ?? "" }));
+}
+
+// As citas da persoa con sesión COMO PACIENTE (Área persoal), polo DNI do seu token: o paciente, o doctor e o admin
+// (así un doctor ve as súas citas persoais sen pechar sesión). Do doutor de cada cita só o nome e a especialidade.
+// Vai antes de "/" e de "/:id" para que "me" non se tome coma un _id
+router.get("/me", permitirRoles("paciente", "doctor", "admin"), async (req, res) => {
+    try {
+        const citas = await Cita.find({ pacienteDNI: req.usuario.dniusu }).populate("doctorId", "nomedoc apeldoc espedoc").lean();
+        res.json(await conNomePaciente(citas));
+    } catch (error) {
+        console.error("ERROR AL OBTENER MIS CITAS", error);
+        res.status(500).json({ mensaje: "Error al obtener las citas" });
+    }
+});
+
 // Obter as citas (populate cambia o doctorId polos datos completos do doctor), segundo o rol:
 // admin → todas; doctor → as súas; paciente → as súas (polo DNI do token).
 // Cada cita leva tamén nomePaciente (plan de roles, paso 4): a cita só garda o DNI e os doctores
@@ -32,12 +54,7 @@ router.get("/", permitirRoles("admin", "doctor", "paciente"), async (req, res) =
         // o paciente só recibe do doutor o que ve na páxina (nome e especialidade), non o seu teléfono nin o seu correo
         const camposDoctor = req.usuario.rol === "paciente" ? "nomedoc apeldoc espedoc" : "";
         const citas = await Cita.find(filtro).populate("doctorId", camposDoctor).lean();
-        // nomes dos pacientes destas citas nunha soa consulta (non unha por cita): DNI → "Nome Apelido"
-        const dnis = [...new Set(citas.map((c) => c.pacienteDNI))];
-        const pacientes = await Paciente.find({ dnipac: { $in: dnis } }, { dnipac: 1, nomepac: 1, apelpac: 1 }).lean();
-        const nomes = Object.fromEntries(pacientes.map((p) => [p.dnipac, `${p.nomepac} ${p.apelpac}`]));
-        // "" se o paciente xa non existe (a páxina mostra entón un aviso)
-        res.json(citas.map((c) => ({ ...c, nomePaciente: nomes[c.pacienteDNI] ?? "" })));
+        res.json(await conNomePaciente(citas));
     } catch (error) {
         console.error("ERROR AL OBTENER CITAS", error);
         res.status(500).json({ mensaje: "Error al obtener las citas" });
