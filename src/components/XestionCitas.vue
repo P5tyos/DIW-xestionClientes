@@ -342,22 +342,31 @@
                   <td class="border border-acento-claro p-3">{{ c.motivo }}</td>
                   <td class="border border-acento-claro p-3">{{ c.estado }}</td>
                   <!-- textos longos: só unha liña con "…" (enteiros, no detalle de debaixo).
-                       min-w-24: a columna mide como mínimo 96 px (así a táboa do admin, con todas as columnas e catro botóns, aínda cabe);
+                       min-w-22: a columna mide como mínimo 88 px (así a táboa do admin, con todas as columnas e catro botóns, aínda cabe);
                        w-0 min-w-full: o texto non fai a columna máis ancha (se non, mediría o ancho da liña enteira) -->
                   <td class="border border-acento-claro p-3">
-                    <div class="min-w-24"><span class="block w-0 min-w-full truncate">{{ c.diagnostico }}</span></div>
+                    <div class="min-w-22"><span class="block w-0 min-w-full truncate">{{ c.diagnostico }}</span></div>
                   </td>
                   <td class="border border-acento-claro p-3">
-                    <div class="min-w-24"><span class="block w-0 min-w-full truncate">{{ c.tratamiento }}</span></div>
+                    <div class="min-w-22"><span class="block w-0 min-w-full truncate">{{ c.tratamiento }}</span></div>
                   </td>
                   <!-- cantidade: á dereita e con cifras do mesmo ancho -->
                   <td class="border border-acento-claro p-3 text-right tabular-nums">{{ formatearTarifa(c.tarifa) }}</td>
                   <!-- p-1.5: a metade de marxe ca as outras celas, para que o botón non faga as filas tan altas -->
                   <td class="border border-acento-claro p-1.5">
-                    <!-- ✏️ carga a cita no formulario para editala; 🗑️ elimínaa (REQ-027, pedindo confirmación).
+                    <!-- botóns en sitios fixos (iguais en todas as filas, así aliñan): ✏️ á esquerda, 🗑️ no medio (só o admin),
+                         🖨 á dereita. Cando unha cita non ten 🖨, un oco do mesmo tamaño garda o seu sitio.
+                         ✏️ carga a cita no formulario para editala; 🗑️ elimínaa (REQ-027, pedindo confirmación).
                          O estado "Borrada" segue existindo: sirve para marcar unha cita sen borrala de verdade -->
-                    <!-- min-w-34: sitio para os tres botóns do admin (🖨 ✏️ 🗑️) nunha liña; flex-wrap por se algún día non caben -->
-                    <div class="flex min-w-34 flex-wrap justify-center gap-2">
+                    <!-- repeat(n, auto): cada sitio mide o que o botón (grid-cols-3 deixaría encoller os sitios a 0 e a táboa
+                         apertaría a columna ata que os botóns saísen da cela) -->
+                    <div class="mx-auto grid w-fit gap-2" :class="esAdmin ? 'grid-cols-[repeat(3,auto)]' : 'grid-cols-[repeat(2,auto)]'">
+                      <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="editarCita(c)">
+                        <Pencil class="size-4" aria-hidden="true" />
+                      </BotonAccion>
+                      <BotonAccion v-if="esAdmin" variante="icona-perigo" title="Eliminar" :disabled="gardando" :aria-label="`Eliminar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="eliminarCita(c)">
+                        <Trash2 class="size-4" aria-hidden="true" />
+                      </BotonAccion>
                       <!-- 🖨 xustificante de asistencia (tícket de 80 mm): só nas citas realizadas (o estado da lista é o gardado) -->
                       <BotonAccion
                         v-if="c.estado === 'realizada'"
@@ -368,12 +377,7 @@
                       >
                         <Printer class="size-4" aria-hidden="true" />
                       </BotonAccion>
-                      <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="editarCita(c)">
-                        <Pencil class="size-4" aria-hidden="true" />
-                      </BotonAccion>
-                      <BotonAccion v-if="esAdmin" variante="icona-perigo" title="Eliminar" :disabled="gardando" :aria-label="`Eliminar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="eliminarCita(c)">
-                        <Trash2 class="size-4" aria-hidden="true" />
-                      </BotonAccion>
+                      <span v-else class="size-11 md:size-10" aria-hidden="true" />
                     </div>
                   </td>
                 </tr>

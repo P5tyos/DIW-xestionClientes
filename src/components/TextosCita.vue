@@ -1,7 +1,7 @@
 <!-- eslint-disable vue/max-attributes-per-line -->
 <!-- eslint-disable vue/singleline-html-element-content-newline -->
 <template>
-  <!-- diagnóstico e tratamento dunha cita (Área persoal): pechados ocupan unha liña cada un, con "…" se non caben.
+  <!-- motivo, diagnóstico e tratamento dunha cita (Área persoal): pechados ocupan unha liña cada un, con "…" se non caben.
        Un clic nos textos (ou no botón da frecha) ábreos enteiros; outro clic péchaos.
        O clic do botón tamén chega aquí (sobe ata este div), por iso o botón non ten o seu propio @click.
        No móbil a frecha vai na liña de "Diagnóstico" (absolute, arriba á dereita), así os textos usan todo o ancho;
@@ -11,7 +11,7 @@
     :class="longo ? 'cursor-pointer' : ''"
     @click="alternar"
   >
-    <dl ref="lista" class="grid min-w-0 flex-1 grid-cols-1 gap-3 text-sm md:grid-cols-2 md:gap-6">
+    <dl ref="lista" class="grid min-w-0 flex-1 grid-cols-1 gap-3 text-sm md:grid-cols-3 md:gap-6">
       <div v-for="(texto, i) in textos" :key="texto.nome" class="min-w-0">
         <!-- móbil, coa frecha: a primeira etiqueta ten o alto da frecha (44 px) e deixa sitio á dereita para ela -->
         <dt class="font-semibold text-titulo" :class="i === 0 && longo ? 'flex min-h-11 items-center pr-14 md:block md:min-h-0 md:pr-0' : ''">{{ texto.nome }}</dt>
@@ -32,7 +32,7 @@
       variante="icona"
       class="absolute top-3 right-0 shrink-0 md:static"
       :title="aberto ? 'Ver menos' : 'Ver máis'"
-      :aria-label="`Diagnóstico e tratamento completos da ${cita}`"
+      :aria-label="`Motivo, diagnóstico e tratamento completos da ${cita}`"
       :aria-expanded="aberto"
     >
       <ChevronDown class="size-5 transition-transform duration-400 motion-reduce:transition-none" :class="aberto ? 'rotate-180' : ''" aria-hidden="true" />
@@ -51,6 +51,7 @@ import BotonAccion from "./comun/BotonAccion.vue";
 import { usePregable } from "../utils/pregable.js";
 
 const props = defineProps({
+  motivo: { type: String, default: "" },
   diagnostico: { type: String, default: "" },
   tratamento: { type: String, default: "" },
   cita: { type: String, required: true }, // "cita do 04/12/2026 ás 10:30", para os lectores de pantalla
@@ -61,6 +62,7 @@ const lista = ref(null); // o <dl>, para medir os textos
 const { aberto, recortado, longo, medir, alternar } = usePregable(lista);
 
 const textos = computed(() => [
+  { nome: "Motivo", valor: props.motivo },
   { nome: "Diagnóstico", valor: props.diagnostico },
   { nome: "Tratamento", valor: props.tratamento },
 ]);

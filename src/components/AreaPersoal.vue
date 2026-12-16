@@ -27,7 +27,7 @@
     </section>
 
     <!-- separación entre as dúas seccións (só se están as dúas): liña verde sobre o vidro -->
-    <hr v-if="!cargando && seccionDoctor && seccionPaciente" class="my-10 border-0 border-t-2 border-acento" />
+    <hr v-if="!cargando && seccionDoctor && seccionPaciente" class="my-10 border-0 border-t-2 border-acento">
 
     <!-- sección de paciente: os seus datos e as súas citas -->
     <section v-if="!cargando && seccionPaciente">
@@ -52,53 +52,69 @@
       <p v-else-if="citasVisibles.length === 0" class="pilula w-fit px-4 py-2">Aínda non tes citas.</p>
       <!-- unha tarxeta por cita. No móbil, os datos un debaixo do outro; desde md, a primeira liña ten columnas de ancho
            fixo (as mesmas en todas as tarxetas), así lese coma unha listaxe, e os textos longos van na súa propia liña -->
-      <ul v-else class="flex flex-col gap-4">
-        <!-- as tarxetas e, no seu sitio, a liña "Hoxe": enriba as citas que aínda non chegaron, debaixo as pasadas -->
-        <template v-for="fila in filas" :key="fila.cita?._id ?? 'hoxe'">
-          <!-- liña verde sobre o vidro, co texto nunha píldora verde clara (a crema confundíase coas tarxetas;
-               o mesmo verde ca a fila "Hoxe" da táboa de Citas). O texto nunca vai directo sobre o vidro -->
-          <li v-if="fila.hoxe" class="flex items-center gap-3">
-            <span class="h-0.5 flex-1 rounded bg-acento" aria-hidden="true" />
-            <span class="rounded-full border border-acento bg-acento-suave px-4 py-1 text-sm font-semibold whitespace-nowrap text-titulo shadow-sm">{{ textoAgora }}</span>
-            <span class="h-0.5 flex-1 rounded bg-acento" aria-hidden="true" />
-          </li>
-          <li v-for="c in [fila.cita]" v-else :key="c._id" class="pilula p-4 md:px-6">
-            <!-- datos curtos: enténdense sós, o seu nome (dt) é só para os lectores de pantalla (sr-only) -->
-            <dl class="mb-3 grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-[6rem_3.5rem_1fr_1fr_7rem_6rem] md:items-center">
-              <div class="font-semibold text-titulo tabular-nums">
-                <dt class="sr-only">Data</dt>
-                <dd>{{ formatearData(c.fecha) }}</dd>
-              </div>
-              <div class="text-right font-semibold text-titulo tabular-nums md:text-left">
-                <dt class="sr-only">Hora</dt>
-                <dd>{{ c.hora }}</dd>
-              </div>
-              <div class="col-span-2 md:col-span-1">
-                <dt class="sr-only">Doctor</dt>
-                <dd>{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</dd>
-              </div>
-              <div class="col-span-2 md:col-span-1">
-                <dt class="sr-only">Especialidade</dt>
-                <dd>{{ c.doctorId?.espedoc || "—" }}</dd>
-              </div>
-              <div>
-                <dt class="sr-only">Estado</dt>
-                <dd class="capitalize">{{ c.estado }}</dd>
-              </div>
-              <div class="text-right tabular-nums">
-                <dt class="sr-only">Tarifa</dt>
-                <dd>{{ formatearTarifa(c.tarifa) || "—" }}</dd>
-              </div>
-            </dl>
-            <!-- textos longos: unha liña cada un; un clic ábreos enteiros -->
-            <TextosCita
-              :diagnostico="c.diagnostico"
-              :tratamento="c.tratamiento"
-              :cita="`cita do ${formatearData(c.fecha)} ás ${c.hora}`"
-            />
-          </li>
-        </template>
-      </ul>
+      <!-- cabeceira (só desde md): os nomes das columnas unha soa vez, coas mesmas columnas ca a primeira liña das tarxetas.
+           Unha barra fina (non outra píldora) en verde claro opaco, coma a cabeceira da táboa de Citas (bg-acento-suave!: en crema non se distinguía das tarxetas) e, ao baixar, queda pegada debaixo do menú (sticky; top = alto do menú, 58 px). No móbil non serve (os datos van un debaixo do outro): alí van iconas.
+           aria-hidden: os lectores de pantalla xa len o nome de cada dato (os dt ocultos das tarxetas) -->
+      <template v-else>
+        <div
+          class="barra-vidro sticky top-[58px] z-10 mb-3 hidden gap-x-4 rounded-2xl border border-acento-claro bg-acento-suave! px-6 py-2 text-xs font-semibold tracking-wide text-titulo uppercase shadow-none! md:grid md:grid-cols-[6rem_3.5rem_1fr_1fr_7rem_6rem]"
+          aria-hidden="true"
+        >
+          <span>Data</span><span>Hora</span><span>Doctor</span><span>Especialidade</span><span>Estado</span><span class="text-right">Tarifa</span>
+        </div>
+        <ul class="flex flex-col gap-4">
+          <!-- as tarxetas e, no seu sitio, a liña "Hoxe": enriba as citas que aínda non chegaron, debaixo as pasadas -->
+          <template v-for="fila in filas" :key="fila.cita?._id ?? 'hoxe'">
+            <!-- liña verde sobre o vidro, co texto nunha píldora verde clara (a crema confundíase coas tarxetas;
+                 o mesmo verde ca a fila "Hoxe" da táboa de Citas). O texto nunca vai directo sobre o vidro -->
+            <li v-if="fila.hoxe" class="flex items-center gap-3">
+              <span class="h-0.5 flex-1 rounded bg-acento" aria-hidden="true" />
+              <span class="rounded-full border border-acento bg-acento-suave px-4 py-1 text-sm font-semibold whitespace-nowrap text-titulo shadow-sm">{{ textoAgora }}</span>
+              <span class="h-0.5 flex-1 rounded bg-acento" aria-hidden="true" />
+            </li>
+            <!-- md:snap-start: ao deixar de desprazar preto do comezo dunha tarxeta, a páxina axústase para que quede xusto
+                 debaixo da cabeceira (ver axusteSuave). scroll-mt-10: 40 px que se suman aos 64 da páxina (md:scroll-pt-16
+                 en index.html) = 104 px desde arriba: menú (58) + cabeceira (34) + 12 de oco -->
+            <li v-for="c in [fila.cita]" v-else :key="c._id" class="pilula p-4 md:snap-start md:scroll-mt-10 md:px-6">
+              <!-- datos curtos: enténdense sós, o seu nome (dt) é só para os lectores de pantalla (sr-only) -->
+              <dl class="mb-3 grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-[6rem_3.5rem_1fr_1fr_7rem_6rem] md:items-center">
+                <div class="font-semibold text-titulo tabular-nums">
+                  <dt class="sr-only">Data</dt>
+                  <dd>{{ formatearData(c.fecha) }}</dd>
+                </div>
+                <div class="text-right font-semibold text-titulo tabular-nums md:text-left">
+                  <dt class="sr-only">Hora</dt>
+                  <dd>{{ c.hora }}</dd>
+                </div>
+                <!-- no móbil, unha icona gris diante dos datos menos evidentes (desde md xa os nomea a cabeceira) -->
+                <div class="col-span-2 md:col-span-1">
+                  <dt class="sr-only">Doctor</dt>
+                  <dd class="flex items-center gap-2"><Stethoscope class="size-4 shrink-0 text-texto-desactivado md:hidden" aria-hidden="true" />{{ c.doctorId ? `${c.doctorId.nomedoc} ${c.doctorId.apeldoc}` : "(doctor eliminado)" }}</dd>
+                </div>
+                <div class="col-span-2 md:col-span-1">
+                  <dt class="sr-only">Especialidade</dt>
+                  <dd class="flex items-center gap-2"><BriefcaseMedical class="size-4 shrink-0 text-texto-desactivado md:hidden" aria-hidden="true" />{{ c.doctorId?.espedoc || "—" }}</dd>
+                </div>
+                <div>
+                  <dt class="sr-only">Estado</dt>
+                  <dd class="flex items-center gap-2 capitalize"><CircleDot class="size-4 shrink-0 text-texto-desactivado md:hidden" aria-hidden="true" />{{ c.estado }}</dd>
+                </div>
+                <div class="text-right tabular-nums">
+                  <dt class="sr-only">Tarifa</dt>
+                  <dd>{{ formatearTarifa(c.tarifa) || "—" }}</dd>
+                </div>
+              </dl>
+              <!-- textos longos: unha liña cada un; un clic ábreos enteiros -->
+              <TextosCita
+                :motivo="c.motivo"
+                :diagnostico="c.diagnostico"
+                :tratamento="c.tratamiento"
+                :cita="`cita do ${formatearData(c.fecha)} ás ${c.hora}`"
+              />
+            </li>
+          </template>
+        </ul>
+      </template>
     </section>
   </TarxetaPanel>
 </template>
@@ -106,8 +122,8 @@
 <script setup>
 /// Zona de declaracións
 
-import { ref, computed, onMounted } from "vue";
-import { CircleUserRound, ClipboardList, Info, Stethoscope } from "lucide-vue-next";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { CircleUserRound, ClipboardList, Info, Stethoscope, BriefcaseMedical, CircleDot } from "lucide-vue-next";
 import { getMiPaciente } from "../api/pacientes.js";
 import { getMiDoctor } from "../api/doctores.js";
 import { getMisCitas } from "../api/citas.js";
@@ -183,6 +199,13 @@ const filas = computed(() => filasConHoxe(citasVisibles.value, agora.value));
 /// Zona de ciclo de vida
 
 // ao abrir a páxina: as fichas e as citas á vez; se unha falla, as outras móstranse igual
+// axuste suave do desprazamento (só desde md e só nesta páxina): o navegador, ao deixar de desprazar PRETO do comezo
+// dunha tarxeta, lévaa xusto debaixo da cabeceira (snap "proximity": lonxe dunha tarxeta, ou dentro dunha moi alta,
+// non fai nada). Vai no <html> porque é a páxina enteira a que se despraza; ao saír quítase
+const CLASES_AXUSTE = ["md:snap-y", "md:snap-proximity"];
+onMounted(() => document.documentElement.classList.add(...CLASES_AXUSTE));
+onBeforeUnmount(() => document.documentElement.classList.remove(...CLASES_AXUSTE));
+
 onMounted(() => {
   cargarFicha();
   cargarCitas();
