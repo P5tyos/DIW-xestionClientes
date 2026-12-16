@@ -42,47 +42,61 @@ export const generarPDF = (titulo, cabeceiras, filas, subtitulo = "") => {
   window.open(doc.output("bloburl"), "_blank");
 };
 
-// crea un xustificante dunha soa ficha (ex: unha cita para entregarlle ao paciente) e ábreo nunha pestana nova.
-// - titulo: título baixo a banda verde
-// - linas: lista de pares [etiqueta, valor], que se escriben un por liña ("Paciente: Ana López")
-export const generarXustificante = (titulo, linas) => {
-  const doc = new jsPDF();
-  doc.setProperties({ title: titulo });
-  const ancho = doc.internal.pageSize.getWidth();
+// xustificante de asistencia dunha cita, para entregarllo ao paciente (ex.: para o traballo), en tamaño de rolo
+// de impresora de tícket: 80 mm de ancho (72 mm imprimibles) e o alto xusto do contido (non se gasta papel).
+// Só en negro e sen bandas de cor: estas impresoras imprimen só negro, e unha banda enchida sairía coma un bloque negro.
+// Sen doutor, especialidade nin motivo: son datos de saúde (pola especialidade pódese adiviñar o tratamento).
+// - cita: { paciente, dni, data, hora } (data xa en formato DD/MM/AAAA)
+export const generarXustificante = ({ paciente, dni, data, hora }) => {
+  const ANCHO = 80; // mm
+  const MARXE = 5; // mm a cada lado: quedan 70 mm de texto, dentro dos 72 imprimibles
+  const agora = new Date();
+  const emision = `${agora.toLocaleDateString("es-ES")} ás ${agora.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
 
-  // banda verde arriba co nome do centro en branco
-  doc.setFillColor(...VERDE);
-  doc.rect(0, 0, ancho, 25, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(20);
-  doc.text("Sanidad Teis", 14, 16);
-
-  // título e data de emisión
-  doc.setTextColor(0, 0, 0);
-  doc.setFontSize(16);
-  doc.text(titulo, 14, 40);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.text(`Data de emisión: ${new Date().toLocaleDateString("es-ES")}`, 14, 47);
-
-  // datos: etiqueta en negriña e valor ao lado (os valores longos pártense en varias liñas)
-  doc.setFontSize(12);
-  let y = 62;
-  linas.forEach(([etiqueta, valor]) => {
+  // debuxa todo o xustificante e devolve onde remata (y, en mm). Chámase dúas veces: a primeira só para medir
+  // o alto (jsPDF ten que saber o tamaño da páxina ao crear o documento), a segunda no documento de verdade
+  function debuxar(doc) {
+    const medio = ANCHO / 2;
+    let y = 10;
+    // centro: nome e datos (os mesmos, ficticios, ca no Aviso Legal)
     doc.setFont("helvetica", "bold");
-    doc.text(`${etiqueta}:`, 14, y);
+    doc.setFontSize(14);
+    doc.text("Sanidad Teis", medio, y, { align: "center" });
     doc.setFont("helvetica", "normal");
-    const texto = doc.splitTextToSize(String(valor ?? ""), ancho - 64);
-    doc.text(texto, 50, y);
-    y += 8 * texto.length;
-  });
+    doc.setFontSize(7.5);
+    doc.text("Rúa de Teis, s/n · 36207 Vigo (Pontevedra)", medio, (y += 5), { align: "center" });
+    doc.text("CIF: B00000000", medio, (y += 3.5), { align: "center" });
+    doc.setLineWidth(0.3);
+    doc.line(MARXE, (y += 3.5), ANCHO - MARXE, y);
 
-  // liña e aviso ao pé
-  doc.setDrawColor(...VERDE);
-  doc.line(14, y + 4, ancho - 14, y + 4);
-  doc.setFontSize(10);
-  doc.text("Por favor, chegue uns minutos antes da hora da cita.", 14, y + 12);
+    // título
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.text("XUSTIFICANTE DE ASISTENCIA", medio, (y += 7), { align: "center" });
 
-  window.open(doc.output("bloburl"), "_blank");
+    // texto: pártese en liñas que caiban nos 70 mm
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9.5);
+    const frase = `Faise constar que ${paciente}, con DNI/NIE ${dni}, asistiu a consulta neste centro o día ${data} ás ${hora}.`;
+    const liñas = doc.splitTextToSize(frase, ANCHO - 2 * MARXE);
+    doc.text(liñas, MARXE, (y += 7), { lineHeightFactor: 1.4 });
+    y += liñas.length * 9.5 * 1.4 * 0.3528; // alto das liñas (puntos → mm)
+
+    // data e hora de emisión (tamén serve de "hora de saída", que a cita non garda)
+    doc.setFontSize(8);
+    doc.text(`Emitido o ${emision}`, MARXE, (y += 3));
+
+    // oco ao final, por se o queren selar ou asinar (sen etiqueta: case nunca se asinan)
+    return y + 25;
+  }
+
+  const proba = new jsPDF({ unit: "mm", format: [ANCHO, 200] });
+  const alto = debuxar(proba);
+  // orientation: se o tícket é máis baixo ca ancho, jsPDF poñería a páxina apaisada e trocaría ancho e alto
+  const doc = new jsPDF({ unit: "mm", format: [ANCHO, alto], orientation: alto > ANCHO ? "portrait" : "landscape" });
+  doc.setProperties({ title: "Xustificante de asistencia" });
+  debuxar(doc);
+
+  // devolve false se o navegador bloqueou a pestana nova (pasa se non se abre xusto despois dun clic)
+  return Boolean(window.open(doc.output("bloburl"), "_blank"));
 };

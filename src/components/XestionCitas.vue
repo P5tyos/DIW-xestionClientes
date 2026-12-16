@@ -197,19 +197,6 @@
           </span>
           <!-- Limpiar ao lado de Gardar (onde xa está a man); fai o mesmo que 🧹 -->
           <BotonAccion variante="secundario" class="w-full md:w-27" @click="limpiarFormCita">Limpiar</BotonAccion>
-          <!-- PDF: xustificante da cita cargada para entregarllo ao paciente. Só cunha cita cargada (✏️);
-               desactivado se hai cambios sen gardar, para que o papel coincida co gardado na BD -->
-          <BotonAccion
-            v-if="editando"
-            variante="secundario"
-            class="w-full md:w-27"
-            :disabled="haiCambiosSenGardar()"
-            :aria-describedby="haiCambiosSenGardar() ? 'axuda-pdf' : undefined"
-            title="Xustificante da cita en PDF"
-            @click="imprimirXustificante"
-          >
-            <Printer class="size-5" aria-hidden="true" /> PDF
-          </BotonAccion>
           <!-- REQ-027: Eliminar a cita cargada (✏️). Coma en Pacientes: só aparece editando, e a pregunta "Seguro…?"
                ten Cancelar marcado, así un clic sen querer non borra nada -->
           <!-- só o admin pode eliminar citas (plan de roles; a API tamén o comproba) -->
@@ -226,8 +213,6 @@
         </div>
         <!-- texto da axuda debaixo dos botóns: visible por defecto e oculto só cando hai rato (pointer-fine) -->
         <p v-if="motivoNonGardar" id="axuda-gardar" class="text-sm pointer-fine:hidden">{{ motivoNonGardar }}</p>
-        <!-- por que o PDF está desactivado (visible sempre: non hai tooltip para este botón) -->
-        <p v-if="editando && haiCambiosSenGardar()" id="axuda-pdf" class="text-sm">Garda os cambios para imprimir o xustificante.</p>
       </div>
     </form>
 
@@ -277,6 +262,8 @@
           <label v-if="esAdmin" class="flex items-center gap-2 text-sm"><input v-model="mostrarTodas" type="checkbox" class="size-4 shrink-0 accent-acento" /> Mostrar todas as citas</label>
           <!-- marcado: da lista que se está vendo (paciente, doctor ou todas), só as citas de hoxe -->
           <label class="flex items-center gap-2 text-sm"><input v-model="soHoxe" type="checkbox" class="size-4 shrink-0 accent-acento" /> Ver citas de hoxe</label>
+          <!-- marcado: ao gardar unha cita que pasa a Realizada ábrese o seu xustificante (lémbrase neste ordenador) -->
+          <label class="flex items-center gap-2 text-sm"><input v-model="imprimirAoRealizar" type="checkbox" class="size-4 shrink-0 accent-acento" /> Imprimir o xustificante ao realizar unha cita</label>
           <label class="flex items-center gap-2 text-sm"><input v-model="mostrarBorradas" type="checkbox" class="size-4 shrink-0 accent-acento" /> Mostrar as citas borradas</label>
         </fieldset>
       </div>
@@ -326,8 +313,20 @@
               </tr>
               <!-- cada cita: a súa fila e, debaixo, a fila do detalle (diagnóstico e tratamento enteiros) -->
               <template v-else v-for="c in [fila.cita]" :key="c._id">
-                <!-- clic na fila (fóra dos botóns): abre ou pecha o detalle, só se a cita ten algún texto -->
-                <tr class="bg-white" :class="temTexto(c) ? 'cursor-pointer hover:bg-acento-suave' : ''" @click="alternarDetalle(c, $event)">
+                <!-- a fila é o control que abre ou pecha o detalle (só se a cita ten algún texto): clic fóra dos botóns,
+                     ou co teclado (Tab ata a fila e Enter ou Espazo). aria-expanded di aos lectores de pantalla se está aberto;
+                     o title explica o clic a quen non o saiba. Contorno de foco verde por dentro da fila (-outline-offset) -->
+                <tr
+                  class="bg-white"
+                  :class="temTexto(c) ? 'cursor-pointer hover:bg-acento-suave focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-foco' : ''"
+                  :tabindex="temTexto(c) ? 0 : undefined"
+                  :title="temTexto(c) ? (abertas.has(c._id) ? 'Clic para pechar o diagnóstico e o tratamento' : 'Clic para ver o diagnóstico e o tratamento') : undefined"
+                  :aria-expanded="temTexto(c) ? abertas.has(c._id) : undefined"
+                  :aria-controls="temTexto(c) ? `detalle-${c._id}` : undefined"
+                  @click="alternarDetalle(c, $event)"
+                  @keydown.enter.self="alternarDetalle(c, $event)"
+                  @keydown.space.self.prevent="alternarDetalle(c, $event)"
+                >
                   <!-- datas e horas centradas; o texto á esquerda -->
                   <td class="border border-acento-claro p-3 text-center">{{ formatearData(c.fecha) }}</td>
                   <td class="border border-acento-claro p-3 text-center">{{ c.hora }}</td>
@@ -343,13 +342,13 @@
                   <td class="border border-acento-claro p-3">{{ c.motivo }}</td>
                   <td class="border border-acento-claro p-3">{{ c.estado }}</td>
                   <!-- textos longos: só unha liña con "…" (enteiros, no detalle de debaixo).
-                       min-w-30: a columna mide como mínimo 120 px (así a táboa do admin, con todas as columnas, aínda cabe);
+                       min-w-24: a columna mide como mínimo 96 px (así a táboa do admin, con todas as columnas e catro botóns, aínda cabe);
                        w-0 min-w-full: o texto non fai a columna máis ancha (se non, mediría o ancho da liña enteira) -->
                   <td class="border border-acento-claro p-3">
-                    <div class="min-w-30"><span class="block w-0 min-w-full truncate">{{ c.diagnostico }}</span></div>
+                    <div class="min-w-24"><span class="block w-0 min-w-full truncate">{{ c.diagnostico }}</span></div>
                   </td>
                   <td class="border border-acento-claro p-3">
-                    <div class="min-w-30"><span class="block w-0 min-w-full truncate">{{ c.tratamiento }}</span></div>
+                    <div class="min-w-24"><span class="block w-0 min-w-full truncate">{{ c.tratamiento }}</span></div>
                   </td>
                   <!-- cantidade: á dereita e con cifras do mesmo ancho -->
                   <td class="border border-acento-claro p-3 text-right tabular-nums">{{ formatearTarifa(c.tarifa) }}</td>
@@ -357,18 +356,17 @@
                   <td class="border border-acento-claro p-1.5">
                     <!-- ✏️ carga a cita no formulario para editala; 🗑️ elimínaa (REQ-027, pedindo confirmación).
                          O estado "Borrada" segue existindo: sirve para marcar unha cita sen borrala de verdade -->
-                    <div class="flex justify-center gap-2">
-                      <!-- ▼ abre ou pecha o detalle (tamén co teclado); só se a cita ten diagnóstico ou tratamento -->
+                    <!-- min-w-34: sitio para os tres botóns do admin (🖨 ✏️ 🗑️) nunha liña; flex-wrap por se algún día non caben -->
+                    <div class="flex min-w-34 flex-wrap justify-center gap-2">
+                      <!-- 🖨 xustificante de asistencia (tícket de 80 mm): só nas citas realizadas (o estado da lista é o gardado) -->
                       <BotonAccion
-                        v-if="temTexto(c)"
+                        v-if="c.estado === 'realizada'"
                         variante="icona"
-                        :title="abertas.has(c._id) ? 'Pechar o diagnóstico e o tratamento' : 'Ver o diagnóstico e o tratamento'"
-                        :aria-label="`Diagnóstico e tratamento da cita do ${formatearData(c.fecha)} ás ${c.hora}`"
-                        :aria-expanded="abertas.has(c._id)"
-                        :aria-controls="`detalle-${c._id}`"
-                        @click="alternarDetalle(c)"
+                        title="Imprimir o xustificante de asistencia"
+                        :aria-label="`Imprimir o xustificante de asistencia da cita do ${formatearData(c.fecha)} ás ${c.hora}`"
+                        @click="imprimirXustificante(c)"
                       >
-                        <ChevronDown class="size-4 transition-transform duration-400 motion-reduce:transition-none" :class="abertas.has(c._id) ? 'rotate-180' : ''" aria-hidden="true" />
+                        <Printer class="size-4" aria-hidden="true" />
                       </BotonAccion>
                       <BotonAccion variante="icona" title="Editar" :aria-label="`Editar a cita do ${formatearData(c.fecha)} ás ${c.hora}`" @click="editarCita(c)">
                         <Pencil class="size-4" aria-hidden="true" />
@@ -417,7 +415,7 @@
 
 /// Zona de declaracións
 
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from "vue";
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { getCitas, saveCita, modifyCita, deleteCita } from "../api/citas.js";
 import { getPacienteByDni } from "../api/pacientes.js";
 import { getMiDoctor } from "../api/doctores.js";
@@ -465,13 +463,17 @@ const editando = ref(false); // true cando hai unha cita cargada (✏️): Garda
 // (o separador "Hoxe" engádese despois)
 const mostrarTodas = ref(false); // true = a táboa mostra todas as citas do sistema, non só as do paciente seleccionado
 const soHoxe = ref(false); // true = só as citas de hoxe (caixa "Ver citas de hoxe")
+// true = ao gardar unha cita que pasa a Realizada, ábrese o seu xustificante. É unha preferencia deste ordenador
+// (localStorage: segue ao día seguinte; non é un dato persoal, así que non vai na sesión)
+const imprimirAoRealizar = ref(localStorage.getItem("sanidad_imprimir_xustificante") === "si");
+watch(imprimirAoRealizar, (si) => localStorage.setItem("sanidad_imprimir_xustificante", si ? "si" : "non"));
 const mostrarBorradas = ref(false); // filtrar step 2.1 variable for the checkbox =>  true = a táboa tamén mostra as citas borradas 
 
 // menú "Opcións" da lista (as tres caixas de arriba van dentro dun panel despregable)
 const opcionsAbertas = ref(false); // true = o panel está aberto
 const caixaOpcions = ref(null);    // o botón Opcións e o seu panel (para pechalo cun clic fóra)
 // cantas opcións están marcadas (móstrase no botón: "Opcións (1)")
-const opcionsActivas = computed(() => [mostrarTodas.value, soHoxe.value, mostrarBorradas.value].filter(Boolean).length);
+const opcionsActivas = computed(() => [mostrarTodas.value, soHoxe.value, imprimirAoRealizar.value, mostrarBorradas.value].filter(Boolean).length);
 
 // campos da cita que se editan no formulario
 const CAMPOS = ["fecha", "hora", "motivo", "estado", "diagnostico", "tratamiento", "tarifa"];
@@ -545,7 +547,7 @@ function temTexto(cita) {
   return Boolean(cita.diagnostico || cita.tratamiento);
 }
 
-// abre ou pecha o detalle dunha cita (clic na fila ou no botón ▼).
+// abre ou pecha o detalle dunha cita (clic na fila, ou Enter / Espazo coa fila enfocada).
 // Na fila non fai nada se o clic foi nun botón (✏️, 🗑️) ou se se está seleccionando texto para copialo
 function alternarDetalle(cita, evento) {
   if (!temTexto(cita)) return;
@@ -562,6 +564,7 @@ function alternarDetalle(cita, evento) {
 // a hora actual (para a liña "Hoxe") e as filas da táboa con esa liña no seu sitio
 const { agora: agoraTexto, textoAgora } = useAgora(); // (agora xa é o nome da data de hoxe, máis arriba)
 const filasTaboa = computed(() => filasConHoxe(citasLista.value, agoraTexto.value));
+
 
 // por que non se pode gardar aínda ("" se xa se pode); móstrase como axuda sobre o botón
 const motivoNonGardar = computed(() => {
@@ -615,18 +618,31 @@ async function guardarCita() {
     document.getElementById("data")?.focus();
     return;
   }
+  // o doctor atende a cita de hoxe: ao gardar pasa a Realizada soa (ver vaiRealizarse). Por iso aquí gardar
+  // sen cambios tamén vale (atendeu ao paciente sen escribir nada: diagnóstico e tratamento son opcionais)
+  const realizar = vaiRealizarse();
   if (editando.value) {
     // se non se cambiou nada non hai nada que gardar
-    if (!haiCambiosSenGardar()) {
+    if (!haiCambiosSenGardar() && !realizar) {
       alertaInfo("Non hai cambios que gardar.");
       return;
     }
-    // pedimos confirmación; ao confirmar xa non se mostra mensaxe de éxito (o cambio vese na táboa)
-    const confirmacion = await alertaConfirmacion(`Seguro que queres gardar os cambios da cita do ${formatearData(novaCita.fecha)} ás ${novaCita.hora}?`);
+    // pedimos confirmación, dicindo o que vai pasar; ao confirmar xa non se mostra mensaxe de éxito (o cambio vese na táboa)
+    const pregunta = realizar
+      ? `Gardar e marcar como Realizada a cita de ${pacienteStore.nomepac} ${pacienteStore.apelpac} (hoxe ás ${novaCita.hora})?`
+      : `Seguro que queres gardar os cambios da cita do ${formatearData(novaCita.fecha)} ás ${novaCita.hora}?`;
+    const confirmacion = await alertaConfirmacion(pregunta);
     if (!confirmacion.isConfirmed) {
       return;
     }
+    if (realizar) {
+      novaCita.estado = "realizada";
+    }
   }
+  // pasa agora a Realizada (antes non o estaba)? Entón, se está marcada a opción, imprímese o xustificante
+  const orixinal = editando.value ? citas.value.find((c) => c._id === novaCita._id) : null;
+  const pasaARealizada = novaCita.estado === "realizada" && orixinal?.estado !== "realizada";
+  const citaGardada = { fecha: novaCita.fecha, hora: novaCita.hora, pacienteDNI: pacienteStore.dnipac, nomePaciente: `${pacienteStore.nomepac} ${pacienteStore.apelpac}` };
   // datos que se envían: os campos da cita + o paciente e o doctor seleccionados (sen o _id: vai na URL ao modificar)
   const datos = { ...datosFormulario(), pacienteDNI: pacienteStore.dnipac, doctorId: doctorStore._id };
   gardando.value = true;
@@ -639,6 +655,10 @@ async function guardarCita() {
     }
     // baleiramos só os datos da cita: paciente e doctor seguen seleccionados para poder dar outra cita
     baleirarCita();
+    // o doctor rematou co paciente: quitámolo, así a lista volve ser a das súas citas e escolle o seguinte
+    if (esDoctor.value) {
+      pacienteStore.limpiarPaciente();
+    }
   } catch (error) {
     console.error("Erro ao gardar a cita:", error);
     if (error.response?.status === 404) {
@@ -652,6 +672,18 @@ async function guardarCita() {
     gardando.value = false;
   }
   await cargarDatos(); // a cita nova ou modificada aparece na táboa
+  if (pasaARealizada && imprimirAoRealizar.value) {
+    await imprimirXustificante(citaGardada);
+  }
+}
+
+// o doctor garda unha cita de HOXE sen tocar o Estado e esta aínda está Pendente ou Confirmada: atendeuna, así que
+// pasa a Realizada soa. Se cambiou o Estado á man (ex.: Cancelada, ou volver a Pendente por un erro), respéctase.
+// Só o doctor (o admin marca o estado á man) e só o día da cita (a calquera hora: pode atender antes de tempo)
+function vaiRealizarse() {
+  if (!esDoctor.value || !editando.value || novaCita.fecha !== hoxe) return false;
+  const orixinal = citas.value.find((c) => c._id === novaCita._id);
+  return Boolean(orixinal) && novaCita.estado === orixinal.estado && ["pendente", "confirmada"].includes(orixinal.estado);
 }
 
 // botón ✏️: carga a cita no formulario para editala. O seu paciente e o seu doctor pasan a ser os seleccionados,
@@ -742,18 +774,20 @@ async function eliminarCita(cita) {
   }
 }
 
-// botón PDF: xustificante da cita cargada para entregarllo ao paciente (sen tarifa, diagnóstico nin tratamento).
-// O botón só está activo sen cambios sen gardar, así que os datos do formulario son os da BD
-function imprimirXustificante() {
-  generarXustificante("Xustificante de cita", [
-    ["Paciente", `${pacienteStore.nomepac} ${pacienteStore.apelpac}`],
-    ["DNI/NIE", pacienteStore.dnipac],
-    ["Doctor", doctorStore._id ? `${doctorStore.nomedoc} ${doctorStore.apeldoc}` : "(doctor eliminado)"],
-    ["Especialidade", doctorStore.espedoc ?? ""],
-    ["Data", formatearData(novaCita.fecha)],
-    ["Hora", novaCita.hora],
-    ["Motivo", novaCita.motivo],
-  ]);
+// 🖨 xustificante de asistencia dunha cita realizada (botón da fila, ou ao gardar se está marcada a opción):
+// só paciente, DNI, data e hora (sen doutor, especialidade, motivo, tarifa nin textos: datos de saúde).
+// Despois de gardar, o navegador pode bloquear a pestana nova (xa pasou tempo desde o clic): entón ofrecemos un botón
+async function imprimirXustificante(cita) {
+  const xerar = () => generarXustificante({
+    paciente: cita.nomePaciente || "(paciente non atopado)",
+    dni: cita.pacienteDNI,
+    data: formatearData(cita.fecha),
+    hora: cita.hora,
+  });
+  if (!xerar()) {
+    const resposta = await alertaConfirmacion("O navegador non deixou abrir o xustificante. Queres abrilo agora?", "Xustificante de asistencia");
+    if (resposta.isConfirmed) xerar();
+  }
 }
 
 // Zona de funcións auxiliares
