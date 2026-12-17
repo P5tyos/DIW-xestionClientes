@@ -148,23 +148,25 @@
            Os textarea levan as súas propias clases: as de CampoFormulario teñen altura fixa e un textarea ten que crecer.
            campo-vidro dálles a sombra de campo afundido; rounded-2xl! (con "!" para gañar á píldora de campo-vidro):
            esquinas redondeadas pero non de píldora, que nun cadro alto quedaría raro -->
+      <!-- admin: os dous cadros vense pero desactivados e baleiros, cun aviso no medio (o servidor non lle envía estes datos).
+           aria-describedby: o aviso é tamén o que len os lectores de pantalla ao chegar ao campo -->
       <div class="flex flex-col gap-4 md:flex-row">
-        <CampoFormulario id="diagnostico" etiqueta="Diagnóstico" class="md:flex-1">
-          <textarea
-            id="diagnostico"
-            v-model="novaCita.diagnostico"
-            rows="3"
-            class="campo-vidro w-full resize-y rounded-2xl! border border-borde bg-white px-4 py-2 text-base focus:border-acento focus:ring-3 focus:ring-acento-claro focus:outline-none"
-          ></textarea>
+        <CampoFormulario v-for="campo in CAMPOS_CLINICOS" :id="campo.id" :key="campo.id" :etiqueta="campo.etiqueta" class="md:flex-1">
+          <div class="relative w-full flex-1">
+            <textarea
+              :id="campo.id"
+              v-model="novaCita[campo.id]"
+              rows="3"
+              :disabled="esAdmin"
+              :aria-describedby="esAdmin ? 'aviso-clinicos' : undefined"
+              class="campo-vidro block w-full resize-y rounded-2xl! border border-borde bg-white px-4 py-2 text-base focus:border-acento focus:ring-3 focus:ring-acento-claro focus:outline-none disabled:resize-none disabled:bg-desactivado"
+            ></textarea>
+            <p v-if="esAdmin" class="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 px-4 text-center text-sm font-semibold text-texto-desactivado" aria-hidden="true">
+              <Lock class="size-4 shrink-0" aria-hidden="true" /> Datos clínicos: non visibles para o administrador
+            </p>
+          </div>
         </CampoFormulario>
-        <CampoFormulario id="tratamiento" etiqueta="Tratamiento" class="md:flex-1">
-          <textarea
-            id="tratamiento"
-            v-model="novaCita.tratamiento"
-            rows="3"
-            class="campo-vidro w-full resize-y rounded-2xl! border border-borde bg-white px-4 py-2 text-base focus:border-acento focus:ring-3 focus:ring-acento-claro focus:outline-none"
-          ></textarea>
-        </CampoFormulario>
+        <p v-if="esAdmin" id="aviso-clinicos" class="sr-only">Datos clínicos: non visibles para o administrador</p>
       </div>
 
       <!-- botóns, centrados: no móbil un debaixo do outro a todo o ancho; desde md en liña e do mesmo ancho (md:w-27) -->
@@ -341,15 +343,17 @@
                   </template>
                   <td class="border border-acento-claro p-3">{{ c.motivo }}</td>
                   <td class="border border-acento-claro p-3">{{ c.estado }}</td>
-                  <!-- textos longos: só unha liña con "…" (enteiros, no detalle de debaixo).
+                  <!-- textos longos (non para o admin: non os recibe): só unha liña con "…" (enteiros, no detalle de debaixo).
                        min-w-22: a columna mide como mínimo 88 px (así a táboa do admin, con todas as columnas e catro botóns, aínda cabe);
                        w-0 min-w-full: o texto non fai a columna máis ancha (se non, mediría o ancho da liña enteira) -->
-                  <td class="border border-acento-claro p-3">
-                    <div class="min-w-22"><span class="block w-0 min-w-full truncate">{{ c.diagnostico }}</span></div>
-                  </td>
-                  <td class="border border-acento-claro p-3">
-                    <div class="min-w-22"><span class="block w-0 min-w-full truncate">{{ c.tratamiento }}</span></div>
-                  </td>
+                  <template v-if="!esAdmin">
+                    <td class="border border-acento-claro p-3">
+                      <div class="min-w-22"><span class="block w-0 min-w-full truncate">{{ c.diagnostico }}</span></div>
+                    </td>
+                    <td class="border border-acento-claro p-3">
+                      <div class="min-w-22"><span class="block w-0 min-w-full truncate">{{ c.tratamiento }}</span></div>
+                    </td>
+                  </template>
                   <!-- cantidade: á dereita e con cifras do mesmo ancho -->
                   <td class="border border-acento-claro p-3 text-right tabular-nums">{{ formatearTarifa(c.tarifa) }}</td>
                   <!-- p-1.5: a metade de marxe ca as outras celas, para que o botón non faga as filas tan altas -->
@@ -427,7 +431,7 @@ import { useauthStore } from "../store/authStore.js";
 import { usePacienteStore } from "../store/pacienteStore.js";
 import { useDoctorStore } from "../store/doctorStore.js";
 import { alertaExito, alertaError, alertaConfirmacion, alertaInfo, alertaEliminar } from "../utils/alertas.js";
-import { CalendarDays, ClipboardList, BrushCleaning, Pencil, Printer, Trash2, SlidersHorizontal, ChevronDown } from "lucide-vue-next";
+import { CalendarDays, ClipboardList, BrushCleaning, Pencil, Printer, Trash2, SlidersHorizontal, ChevronDown, Lock } from "lucide-vue-next";
 import TarxetaPanel from "./comun/TarxetaPanel.vue";
 import TituloSeccion from "./comun/TituloSeccion.vue";
 import CampoFormulario from "./comun/CampoFormulario.vue";
@@ -443,7 +447,9 @@ const cabeceiras = computed(() => [
   "Data", "Hora",
   ...(modoLista.value !== "paciente" ? ["DNI paciente"] : []),
   ...(esDoctor.value ? ["Paciente"] : ["Doctor", "Especialidade"]),
-  "Motivo", "Estado", "Diagnóstico", "Tratamiento", "Tarifa", "Accións",
+  "Motivo", "Estado",
+  ...(esAdmin.value ? [] : ["Diagnóstico", "Tratamiento"]), // o admin non ve os datos clínicos
+  "Tarifa", "Accións",
 ]);
 
 // plan de roles: o admin xestiona todas as citas; o doctor só as súas e só diagnóstico, tratamento e estado
@@ -481,6 +487,11 @@ const opcionsActivas = computed(() => [mostrarTodas.value, soHoxe.value, imprimi
 
 // campos da cita que se editan no formulario
 const CAMPOS = ["fecha", "hora", "motivo", "estado", "diagnostico", "tratamiento", "tarifa"];
+// os dous campos clínicos do formulario (o admin veos desactivados, cun aviso)
+const CAMPOS_CLINICOS = [
+  { id: "diagnostico", etiqueta: "Diagnóstico" },
+  { id: "tratamiento", etiqueta: "Tratamiento" },
+];
 // copia dos datos da cita tal como se cargou (✏️), para saber se hai cambios sen gardar; null se é unha cita nova
 const copiaOrixinal = ref(null);
 
@@ -759,7 +770,9 @@ async function eliminarCita(cita) {
     return; // xa hai un gardado ou borrado en curso
   }
   // alertaEliminar: botón vermello "Eliminar" e Cancelar seleccionado; Swal devolve un obxecto (isConfirmed)
-  const confirmacion = await alertaEliminar(`Seguro que queres eliminar a cita do ${formatearData(cita.fecha)} ás ${cita.hora}?`);
+  // o admin non ve os datos clínicos, pero o servidor dille se os hai: avisamos de que se borrarán con ela
+  const aviso = cita.temDatosClinicos ? " Esta cita ten datos clínicos (diagnóstico ou tratamento), que tamén se borrarán." : "";
+  const confirmacion = await alertaEliminar(`Seguro que queres eliminar a cita do ${formatearData(cita.fecha)} ás ${cita.hora}?${aviso}`);
   if (!confirmacion.isConfirmed) {
     return;
   }

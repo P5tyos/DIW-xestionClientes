@@ -58,7 +58,7 @@ el menú y el router solo ocultan lo que cada rol no puede usar.
 | Cualquier sesión (también sin clasificar) | Además, Tarifas y los precios "A partir de" en Servicios |
 | Paciente (entra con su DNI) | **Área persoal**: sus datos y sus citas (con diagnóstico, tratamiento y tarifa), solo lectura; Agenda con sus citas |
 | Doctor (entra con su correo) | "Área persoal" con sus datos de doctor y, si también es paciente (ficha con el DNI de su cuenta), sus datos y citas como paciente; sus citas de trabajo en Citas (solo diagnóstico, tratamiento y estado) y Agenda |
-| Admin | Todo, incluido borrar citas y "Mostrar todas as citas"; también "Área persoal" con sus propios datos de paciente, si los tiene |
+| Admin | Todo, incluido borrar citas y "Mostrar todas as citas", **excepto los datos clínicos** (diagnóstico y tratamiento) de los pacientes: la API no se los envía; también "Área persoal" con sus propios datos de paciente, si los tiene |
 
 La sesión dura 8 horas como máximo (al caducar se cierra sola y vuelve a Acceso) y termina al cerrar la pestaña (`sessionStorage`).
 Un doctor que también es paciente ve sus citas personales en "Área persoal" sin cerrar la sesión.
@@ -72,9 +72,23 @@ Además de los requisitos REQ-001 a REQ-030, la aplicación incluye (aprobado po
 - **Diseño adaptable** (móvil primero) y **accesibilidad**: contraste mínimo 4.5:1, foco visible, uso con teclado
   y respeto de "movimiento reducido".
 - **Saludo animado** con el nombre del usuario en Inicio tras iniciar sesión.
-- **Tarifas** de los servicios y **Agenda del día** (citas de un día, franja de 5 días y PDF).
+- **Tarifas** de los servicios (solo con sesión iniciada) y **Agenda del día** (citas de un día, franja de 5 días y PDF;
+  el paciente ve solo las suyas y se abre en su próxima cita).
 - **Filtro instantáneo** en Pacientes y Doctores: el propio formulario filtra la lista mientras se escribe.
-- **Citas**: filtro por fecha y hora, menú de opciones (ordenar, todas, borradas), estado "Borrada",
-  justificante en PDF y aviso de cambios sin guardar.
-- **Servicios médicos** con fotos, detalle de cada servicio y precio "A partir de".
+- **Área persoal** para cada rol: datos propios de doctor y/o de paciente y las citas como paciente, con cabecera fija,
+  textos que se despliegan con un clic y ajuste suave del desplazamiento. Un doctor que también es paciente ve aquí
+  sus citas personales sin cerrar la sesión.
+- **Citas**:
+  - siempre de la más reciente a la más antigua, con una línea **"Hoxe"** que separa las pendientes de las pasadas;
+  - menú **Opcións**: todas las citas (admin), solo las de hoy, mostrar las borradas, imprimir el justificante al realizar;
+  - filtro por fecha y hora desde el propio formulario y estado "Borrada";
+  - **diagnóstico y tratamiento** en una fila de detalle que se abre al hacer clic en la cita (o con Intro desde el teclado);
+  - **el doctor atiende al paciente**: al guardar una cita de hoy pasa sola a "Realizada" (la pregunta de confirmación
+    lo dice) y el formulario queda libre para el siguiente paciente;
+  - **justificante de asistencia** (botón 🖨 en las citas realizadas) en formato de ticket de 80 mm, sin datos de salud
+    (ni doctor, ni especialidad, ni motivo);
+  - el admin no ve los datos clínicos; al borrar una cita que los tiene, se le avisa;
+  - aviso de cambios sin guardar.
+- **Servicios médicos** con fotos, detalle de cada servicio (se abre y cierra suavemente) y precio "A partir de".
 - Validación de formularios con mensajes de error y ejemplos válidos, y confirmación antes de borrar.
+- Sesión: termina al cerrar la pestaña o a las 8 horas (se cierra sola y lleva a Acceso).

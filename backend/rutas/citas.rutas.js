@@ -54,6 +54,16 @@ router.get("/", permitirRoles("admin", "doctor", "paciente"), async (req, res) =
         // o paciente só recibe do doutor o que ve na páxina (nome e especialidade), non o seu teléfono nin o seu correo
         const camposDoctor = req.usuario.rol === "paciente" ? "nomedoc apeldoc espedoc" : "";
         const citas = await Cita.find(filtro).populate("doctorId", camposDoctor).lean();
+        // o admin non ve os datos clínicos de ninguén (privacidade; petición do profesor): quitámolos aquí, no servidor
+        // (ocultalos só na páxina non abonda: verianse nas ferramentas do navegador). Só sabe SE os hai (temDatosClinicos),
+        // para avisar ao eliminar unha cita
+        if (req.usuario.rol === "admin") {
+            citas.forEach((c) => {
+                c.temDatosClinicos = Boolean(c.diagnostico || c.tratamiento);
+                delete c.diagnostico;
+                delete c.tratamiento;
+            });
+        }
         res.json(await conNomePaciente(citas));
     } catch (error) {
         console.error("ERROR AL OBTENER CITAS", error);
@@ -69,7 +79,8 @@ router.post("/", permitirRoles("admin"), async (req, res) => {
         if (!paciente) {
             return res.status(404).json({ mensaje: "Paciente no encontrado" });
         }
-        const cita = new Cita(req.body);
+        // o admin non escribe datos clínicos: unha cita nova empeza sen diagnóstico nin tratamento (os do body ignóranse)
+        const cita = new Cita({ ...req.body, diagnostico: "", tratamiento: "" });
         const novaCita = await cita.save();
         res.status(201).json(novaCita);
     } catch (error) {
@@ -102,7 +113,17 @@ router.put("/:id", permitirRoles("admin", "doctor"), async (req, res) => {
         }
         // Replace garda a cita enteira tal como vén (petición do profesor; os campos que xa non se usan, coma
         // observacions, desaparecen). findOneAndReplace co _id: mongoose non ten "findByIdAndReplace"
-        const cita = await Cita.findOneAndReplace({ _id: req.params.id }, req.body, { new: true });
+        // o admin non ve nin cambia os datos clínicos: o Replace gárdaos tal como estaban (se non, borraríanse, porque
+        // a páxina do admin non os ten) e ignora os que viñesen no body
+        const gardada = await Cita.findById(req.params.id).lean();
+        if (!gardada) {
+            return res.status(404).json({ mensaje: "Cita no encontrada" });
+        }
+        const cita = await Cita.findOneAndReplace(
+            { _id: req.params.id },
+            { ...req.body, diagnostico: gardada.diagnostico ?? "", tratamiento: gardada.tratamiento ?? "" },
+            { new: true }
+        );
         if (!cita) {
             return res.status(404).json({ mensaje: "Cita no encontrada" });
         }

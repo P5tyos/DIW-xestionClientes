@@ -17,11 +17,12 @@ Revisado contra a app o 09/12/2026. O documento oficial manda sobre as decisión
 
 ## Citas
 - [x] REQ-027: **eliminar** citas desde a páxina (🗑️ en cada fila e "Eliminar" no formulario, con confirmación) — 09/12/2026
-- [ ] **Pendente (14/12/2026, aprazado): o admin non ve o diagnóstico nin o tratamento** de ninguén, por privacidade.
+- [x] **O admin non ve o diagnóstico nin o tratamento** de ninguén, por privacidade (feito o 17/12/2026; o profe pediuno outra vez).
       - API (`citas.rutas.js`): non envialos ao admin (ocultalos só na páxina non abonda) e, ao modificar unha cita,
         **conservar os gardados** (o PUT do admin é un Replace: sen isto borraríanse) e ignorar os que envíe.
       - Páxina (`XestionCitas.vue`): para o admin, sen eses dous campos nin as súas columnas.
-      - Por decidir: só os podería escribir o doutor da cita (precisa ter conta); aviso "Esta cita ten datos clínicos" ao eliminar.
+      - Decidido: só os escribe o doutor da cita; unha cita nova do admin empeza sen eles; ao eliminar, o admin
+        recibe só un aviso de que a cita ten datos clínicos (`temDatosClinicos`), nunca o texto.
 - O estado **Borrada** queda (é un extra noso: os extras non se quitan)
 - [x] O borrado de citas só para o **admin** (ver "Plan de roles" abaixo, paso 3) — 10/12/2026.
       O profe dixo ata agora que unha cita non se borra porque é unha proba; o requisito REQ-027 di o contrario
